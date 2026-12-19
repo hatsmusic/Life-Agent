@@ -1,0 +1,5 @@
+name: trend_feed_pipeline
+title: Trend feed pipeline without platform keys
+description: Fetch public trend sources (X, Weibo, Hacker News, GitHub, Reddit and more), dedupe, rank by an account-local taste profile, summarize only with the user's own fast slot, and render attributed cards with honest degradation.
+category: Work and knowledge
+include_in_prompt: false
