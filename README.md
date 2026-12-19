@@ -143,9 +143,20 @@ themes.
 See [SECURITY.md](SECURITY.md). Never paste an API key into an issue,
 a pull request, or a commit — including in screenshots.
 
+## Open-core and releases
+
+This repository is the open-source part of an open-core product.
+Source here is MIT-licensed; production services, the store/payment
+integrations, and bot operations stay closed and are provided as a
+service or as binary release artifacts. The boundary, third-party
+licenses, and the release checklist (secret scan, SHA-256, signing
+identity) are written down in [NOTICE.md](NOTICE.md) and
+[docs/releases.md](docs/releases.md). Closed parts are never
+presented as open source.
+
 ## License
 
-MIT © hatsmusic. See [LICENSE](LICENSE).
+MIT © hatsmusic. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
 ---
 
