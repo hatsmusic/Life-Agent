@@ -56,7 +56,7 @@ done
 command -v javac >/dev/null || { echo "error: javac not found (install JDK 17, set JAVA_HOME)" >&2; exit 1; }
 command -v zip >/dev/null || { echo "error: zip not found" >&2; exit 1; }
 
-for jar in libs/webkit-classes.jar libs/libv2ray-classes.jar; do
+for jar in libs/webkit-classes.jar libs/libv2ray-classes.jar libs/zxing-core-3.5.3.jar; do
   if [ ! -f "$ROOT/$jar" ]; then
     echo "error: missing $jar — see libs/README.md and NOTICE.md" >&2
     exit 1
@@ -98,13 +98,14 @@ find "$BUILD/gen" -name "*.java" > "$BUILD/sources.txt"
 find "$APP/java" -name "*.java" \
   ! -name "ChatActivity.java" ! -name "Markdown.java" >> "$BUILD/sources.txt"
 javac -encoding UTF-8 -source 8 -target 8 \
-  -cp "$ANDROID_JAR:$ROOT/libs/webkit-classes.jar:$ROOT/libs/libv2ray-classes.jar" \
+  -cp "$ANDROID_JAR:$ROOT/libs/webkit-classes.jar:$ROOT/libs/libv2ray-classes.jar:$ROOT/libs/zxing-core-3.5.3.jar" \
   -d "$BUILD/classes" @"$BUILD/sources.txt"
 
 echo "== 4. d8 dex =="
 jar --create --file "$BUILD/classes.jar" -C "$BUILD/classes" .
 "$D8" --release --output "$BUILD/dex" --lib "$ANDROID_JAR" \
-  "$BUILD/classes.jar" "$ROOT/libs/webkit-classes.jar" "$ROOT/libs/libv2ray-classes.jar"
+  "$BUILD/classes.jar" "$ROOT/libs/webkit-classes.jar" "$ROOT/libs/libv2ray-classes.jar" \
+  "$ROOT/libs/zxing-core-3.5.3.jar"
 
 echo "== 5. assemble APK =="
 cp "$BUILD/unsigned.apk" "$BUILD/unsigned-with-dex.apk"

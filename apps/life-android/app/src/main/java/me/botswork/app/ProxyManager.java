@@ -177,9 +177,17 @@ public final class ProxyManager {
         return gen.generateKey();
     }
 
+    /**
+     * Encrypt or return "" on failure. 2.0.24 removed the old
+     * "plain:" plaintext fallback: a KeyStore failure must never
+     * silently store a token/cookie/proxy credential in clear.
+     * Callers treat "" for non-empty input as failure (session:
+     * re-login; proxy profile: credential not saved). decrypt()
+     * still reads legacy "plain:" values so they can be migrated.
+     */
     static String encrypt(String plain) {
         if (plain == null || plain.length() == 0) return "";
-        if (Build.VERSION.SDK_INT < 23) return "plain:" + plain;
+        if (Build.VERSION.SDK_INT < 23) return "";
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, secretKey());
@@ -188,8 +196,8 @@ public final class ProxyManager {
             return "enc:" + Base64.encodeToString(iv, Base64.NO_WRAP)
                     + ":" + Base64.encodeToString(ct, Base64.NO_WRAP);
         } catch (Exception e) {
-            Log.w(TAG, "encrypt failed, storing plain in app-private prefs");
-            return "plain:" + plain;
+            Log.w(TAG, "encrypt failed; refusing plaintext fallback");
+            return "";
         }
     }
 
@@ -292,7 +300,7 @@ public final class ProxyManager {
         // engines it points at. Otherwise, if starting the new engine
         // fails, WebView traffic keeps going to the old local port whose
         // engine is already dead and every page hangs on the loading
-        // screen (user report, 2026-12-12).
+        // screen (2026-12-12).
         // Brief direct traffic during reconfigure beats a dead proxy.
         clearWebViewProxy();
         stopEngines();

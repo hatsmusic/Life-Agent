@@ -23,8 +23,10 @@ public class FloatingActivity extends WebActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 2.0.24: AND判定, and the biometric gate covers the
+        // floating card too (it reuses the same session).
         boolean loggedIn = SessionStore.isLoggedIn(this)
-                || WebActivity.hasWebSessionCookie();
+                && !BiometricGate.shouldPrompt(this);
         if (!loggedIn) {
             Intent main = new Intent(this, MainActivity.class);
             main.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

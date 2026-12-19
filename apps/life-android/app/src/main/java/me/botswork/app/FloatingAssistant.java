@@ -10,7 +10,7 @@ import android.provider.Settings;
 /**
  * Floating assistant (悬浮助手) P0 state + copy.
  *
- * Route (sketch 2026-12-16, approved): a native foreground
+ * Route (sketch 2026-12-16): a native foreground
  * service owns only the bubble (WindowManager overlay); tapping it
  * opens FloatingActivity, a translucent card reusing the existing
  * WebView frontend session (same login cookie / proxy / DOM
@@ -186,7 +186,7 @@ public final class FloatingAssistant {
     /** Open the current session as the floating card (or login). */
     public static void openSession(Context ctx) {
         boolean loggedIn = SessionStore.isLoggedIn(ctx)
-                || WebActivity.hasWebSessionCookie();
+                && !BiometricGate.shouldPrompt(ctx);
         Intent i = new Intent(ctx, loggedIn
                 ? FloatingActivity.class : MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

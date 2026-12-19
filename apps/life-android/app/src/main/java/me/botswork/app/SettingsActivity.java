@@ -26,6 +26,7 @@ public class SettingsActivity extends Activity {
     private UpdateChecker updateChecker;
     private TextView linkRowSub;
     private TextView floatingRowSub;
+    private TextView biometricRowSub;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -123,6 +124,34 @@ public class SettingsActivity extends Activity {
                     }
                 }));
         card.addView(divider());
+        biometricRowSub = new TextView(this);
+        card.addView(row(Ui.ICON_FINGERPRINT,
+                AuthStrings.t(this, AuthStrings.BIO_SETTING),
+                biometricSubText(), biometricRowSub,
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        toggleBiometric();
+                    }
+                }));
+        card.addView(divider());
+        card.addView(row(Ui.ICON_QR,
+                AuthStrings.t(this, AuthStrings.QR_TITLE),
+                AuthStrings.t(this, AuthStrings.QR_SETTING_SUB), null,
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        if (SessionStore.isLoggedIn(SettingsActivity.this)) {
+                            startActivity(new Intent(
+                                    SettingsActivity.this,
+                                    QrScanActivity.class));
+                        } else {
+                            Toast.makeText(SettingsActivity.this,
+                                    AuthStrings.t(SettingsActivity.this,
+                                            AuthStrings.LOGIN_FIRST),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    }
+                }));
+        card.addView(divider());
         card.addView(row(Ui.ICON_REFRESH, "检查更新",
                 "当前版本 " + updateChecker.installedVersionName(), null,
                 new View.OnClickListener() {
@@ -149,7 +178,7 @@ public class SettingsActivity extends Activity {
                 }));
         root.addView(card);
 
-        if (SessionStore.isLoggedIn(this) || WebActivity.hasWebSessionCookie()) {
+        if (SessionStore.isLoggedIn(this)) {
             TextView logout = new TextView(this);
             logout.setText("退出登录");
             logout.setTextColor(ui.danger);
@@ -192,6 +221,7 @@ public class SettingsActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(Ui.dp(this, 14), Ui.dp(this, 13), Ui.dp(this, 12), Ui.dp(this, 13));
+        row.setMinimumHeight(Ui.dp(this, 56));
         Ui.IconView iv = new Ui.IconView(this, icon, ui.fg).glyph(20);
         iv.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)));
         row.addView(iv);
@@ -220,6 +250,77 @@ public class SettingsActivity extends Activity {
         return row;
     }
 
+    private String biometricSubText() {
+        if (!SessionStore.isLoggedIn(this)) {
+            return AuthStrings.t(this, AuthStrings.LOGIN_FIRST);
+        }
+        int avail = BiometricGate.availability(this);
+        if (avail != BiometricGate.AVAILABLE
+                && !BiometricGate.isEnabled(this)) {
+            return BiometricGate.unavailableText(this, avail);
+        }
+        return AuthStrings.t(this, BiometricGate.isEnabled(this)
+                ? AuthStrings.BIO_SUB_ON : AuthStrings.BIO_SUB_OFF);
+    }
+
+    private void toggleBiometric() {
+        if (!SessionStore.isLoggedIn(this)) {
+            Toast.makeText(this,
+                    AuthStrings.t(this, AuthStrings.LOGIN_FIRST),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        final boolean turningOn = !BiometricGate.isEnabled(this);
+        int avail = BiometricGate.availability(this);
+        if (avail != BiometricGate.AVAILABLE) {
+            if (!turningOn) {
+                // Biometrics vanished (enrollment removed): let
+                // the user turn the gate off instead of trapping
+                // it on; password login remains the way in.
+                BiometricGate.setEnabled(this, false);
+                refreshBiometricRow();
+                Toast.makeText(this,
+                        AuthStrings.t(this, AuthStrings.BIO_OFF_TOAST),
+                        Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this,
+                        BiometricGate.unavailableText(this, avail),
+                        Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        // Enabling verifies once; disabling also verifies, so
+        // someone holding the unlocked phone cannot silently
+        // remove the gate. Failure changes nothing.
+        BiometricGate.prompt(this,
+                AuthStrings.t(this, turningOn
+                        ? AuthStrings.BIO_VERIFY_ENABLE
+                        : AuthStrings.BIO_SUB),
+                new BiometricGate.Callback() {
+            @Override public void onSuccess() {
+                BiometricGate.setEnabled(SettingsActivity.this, turningOn);
+                refreshBiometricRow();
+                Toast.makeText(SettingsActivity.this,
+                        AuthStrings.t(SettingsActivity.this, turningOn
+                                ? AuthStrings.BIO_ON_TOAST
+                                : AuthStrings.BIO_OFF_TOAST),
+                        Toast.LENGTH_SHORT).show();
+            }
+            @Override public void onFallback(String message) {
+                if (message != null && message.length() > 0) {
+                    Toast.makeText(SettingsActivity.this, message,
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    private void refreshBiometricRow() {
+        if (biometricRowSub != null) {
+            biometricRowSub.setText(biometricSubText());
+        }
+    }
+
     private void confirmLogout() {
         new AlertDialog.Builder(this)
                 .setTitle("退出登录")
@@ -240,9 +341,14 @@ public class SettingsActivity extends Activity {
                 } catch (Exception ignored) {}
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
+                        // Session only: email prefill + proxy stay,
+                        // BotWork cookies + localStorage are cleared,
+                        // third-party browser logins are kept.
                         SessionStore.clear(SettingsActivity.this);
                         Api.resetCsrf();
-                        WebActivity.clearWebCookies();
+                        BiometricGate.resetUnlock();
+                        WebActivity.clearWebSessionData(
+                                SettingsActivity.this);
                         Intent i = new Intent(SettingsActivity.this, LoginActivity.class);
                         i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
                                 | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -260,6 +366,7 @@ public class SettingsActivity extends Activity {
         if (floatingRowSub != null) {
             floatingRowSub.setText(FloatingAssistant.statusText(this));
         }
+        refreshBiometricRow();
     }
 
     @Override

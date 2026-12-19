@@ -49,6 +49,14 @@ public class LoginActivity extends Activity {
         }
         String email = SessionStore.email(this);
         if (email.length() > 0) emailInput.setText(email);
+        if (getIntent() != null) {
+            int notice = getIntent().getIntExtra("notice_key", -1);
+            if (notice >= 0) showError(AuthStrings.t(this, notice));
+            else if (getIntent().getBooleanExtra(
+                    "biometric_fallback", false)) {
+                showError(AuthStrings.t(this, AuthStrings.BIO_FAILED));
+            }
+        }
     }
 
     private void buildUi() {
@@ -120,6 +128,36 @@ public class LoginActivity extends Activity {
             @Override public void onClick(View v) { doLogin(); }
         });
         root.addView(loginButton);
+
+        // Scan-to-sign-in on the website (2.0.24). Confirming
+        // needs this app's Bearer token, so when signed out the
+        // entry explains that plainly instead of dead-ending;
+        // with a kept session (biometric fallback) it scans.
+        TextView scanButton = new TextView(this);
+        scanButton.setText(AuthStrings.t(this, AuthStrings.QR_TITLE));
+        scanButton.setTextColor(ui.fg);
+        scanButton.setTextSize(16);
+        scanButton.setGravity(Gravity.CENTER);
+        scanButton.setMinHeight(Ui.dp(this, 52));
+        scanButton.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
+        scanButton.setBackground(ui.box(ui.card, ui.border, 12, this));
+        LinearLayout.LayoutParams scanLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        scanLp.topMargin = Ui.dp(this, 12);
+        scanButton.setLayoutParams(scanLp);
+        scanButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (SessionStore.isLoggedIn(LoginActivity.this)) {
+                    startActivity(new Intent(LoginActivity.this,
+                            QrScanActivity.class));
+                } else {
+                    showError(AuthStrings.t(LoginActivity.this,
+                            AuthStrings.QR_NEED_LOGIN));
+                }
+            }
+        });
+        root.addView(scanButton);
 
         progress = new ProgressBar(this);
         progress.setVisibility(View.GONE);
@@ -237,7 +275,8 @@ public class LoginActivity extends Activity {
                     body.put("deviceId", SessionStore.deviceId(LoginActivity.this));
                     body.put("deviceName", SessionStore.deviceName());
                     final Api.Result r = Api.request(LoginActivity.this,
-                            "POST", "/api/app/login", body);
+                            "POST", "/api/app/login", body,
+                            false, 15000, 30000);
                     runOnUiThread(new Runnable() {
                         @Override public void run() {
                             setBusy(false);
@@ -276,12 +315,26 @@ public class LoginActivity extends Activity {
         String userId = user == null ? "" : user.optString("id", "");
         String userEmail = user == null ? email : user.optString("email", email);
         String displayName = user == null ? "" : user.optString("displayName", "");
-        long expiresAt = j.optLong("expiresAt", 0);
-        // Cookie may have been absorbed already; prefer the merged store.
-        String cookie = SessionStore.cookie(this);
-        if (cookie.length() == 0) cookie = r.setCookie;
-        SessionStore.save(this, token, cookie, userId, userEmail, displayName, expiresAt);
+        long expiresAt = SessionStore.parseExpiresAt(j);
+        // Fresh session state from this response only (attributes
+        // preserved); saved atomically with the token. The old
+        // account's cookies never merge into the new login.
+        String[] merged = Api.mergedCookieState("", null, r.rawSetCookies);
+        if (token.length() == 0
+                || SessionStore.sessionValue(merged[0]).length() == 0) {
+            showError(AuthStrings.t(this, AuthStrings.SESSION_BROKEN));
+            return;
+        }
+        boolean saved = SessionStore.save(this, token, merged[0], merged[1],
+                userId, userEmail, displayName, expiresAt);
+        if (!saved) {
+            // Encryption failed: never fall back to plaintext.
+            showError(AuthStrings.t(this, AuthStrings.SESSION_BROKEN));
+            return;
+        }
         Api.resetCsrf();
+        Api.setCsrf(j.optString("csrfToken", ""));
+        BiometricGate.markUnlocked();
         WebActivity.injectSessionCookie(this);
         Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show();
         Intent i = new Intent(this, MainActivity.class);

@@ -1,12 +1,19 @@
 # Life for Android
 
 Life is the Android client for [BotWork](https://botswork.me)
-(package `me.botswork.app`, version 2.0.23 / versionCode 39 at the
+(package `me.botswork.app`, version 2.0.24 / versionCode 40 at the
 time of this source drop). The main UI is the BotWork web frontend
 running in a WebView; the native layer around it provides:
 
 - native login (email/password + token session, injected into the
-  WebView as a session cookie),
+  WebView as a session cookie) with a persistent-session refresh
+  loop: on cold start the app rotates its token and re-plants the
+  session cookie, so a signed-in user is not asked for the password
+  again just because the WebView cookie jar was cleared,
+- optional biometric unlock (framework `BiometricPrompt`, API 28+,
+  off by default) gating entry to the signed-in session,
+- QR sign-in confirmation: scan the code shown on the website login
+  page and confirm (or cancel) the browser sign-in from the app,
 - a built-in browser panel for external links, with a link-routing
   policy (in-app vs. external apps such as Telegram),
 - an in-app proxy (HTTP / SOCKS5, plus `vless://`, `ss://`,
@@ -50,13 +57,14 @@ There is no Gradle build; `build.sh` drives `aapt2`, `javac` and
   - `build-tools;35.0.0` (its D8 is required — the 34 D8 crashes on
     the libv2ray `go/Seq` classes)
 - `zip` on `PATH`
-- The two third-party jars and the Xray native library, which are
+- The three third-party jars and the Xray native library, which are
   **not** shipped in this repository (see [NOTICE.md](NOTICE.md)
   and [libs/README.md](libs/README.md)):
   - `libs/webkit-classes.jar` (AndroidX WebKit 1.11.0)
   - `libs/libv2ray-classes.jar` and
     `app/src/main/jniLibs/arm64-v8a/libgojni.so`
     (AndroidLibXrayLite, the version used upstream is v26.12.11)
+  - `libs/zxing-core-3.5.3.jar` (ZXing core 3.5.3, QR decoding)
 
 ```sh
 export ANDROID_HOME="$HOME/Android/Sdk"   # or ANDROID_SDK_ROOT
@@ -103,7 +111,7 @@ the official build first, or change the package name in
 ```
 app/src/main/
   AndroidManifest.xml
-  java/me/botswork/app/   26 Java sources (incl. AppConfig)
+  java/me/botswork/app/   30 Java sources (incl. AppConfig)
   res/                    layouts, values, shortcuts, vector icons
   jniLibs/arm64-v8a/      libgojni.so goes here (not shipped)
 libs/                     third-party jars go here (not shipped)

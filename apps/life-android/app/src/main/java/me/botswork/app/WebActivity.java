@@ -45,6 +45,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebStorage;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -56,6 +57,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * WebView engine for Life 2.0.4. The main UI is the website
@@ -154,6 +157,12 @@ public class WebActivity extends Activity {
     private final java.security.SecureRandom blobRandom =
             new java.security.SecureRandom();
     private long lastBlobToastAt = 0;
+    // bw_session value when the current page started loading;
+    // guards web-logout detection against a refresh rotation
+    // that landed mid-load (old cookie cleared by the server,
+    // new one already saved natively).
+    private String sessionValueAtPageStart = "";
+    private boolean relockPromptShowing = false;
     private int lastBlobToastKind = 0;
     private long lastBlobDownloadsOpenAt = 0;
 
@@ -196,67 +205,225 @@ public class WebActivity extends Activity {
         }
     }
 
-    /** Inject the native session cookie so web pages are logged in. */
+    /**
+     * Inject the native session cookie so web pages are logged
+     * in. 2.0.24: one write per cookie (the old Domain +
+     * host-only double write left same-name shadows), replaying
+     * the stored server attributes (Domain/Path/Secure/
+     * HttpOnly/SameSite/remaining Max-Age) instead of dropping
+     * them, which had made the session JS-readable and
+     * expiry-less inside the WebView.
+     */
     public static void injectSessionCookie(Context ctx) {
         String cookie = SessionStore.cookie(ctx);
         if (cookie.length() == 0) return;
+        org.json.JSONObject attrs =
+                Api.parseAttrs(SessionStore.cookieAttrs(ctx));
+        long now = System.currentTimeMillis();
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
-        String[] urls = AppConfig.STORE_URL.length() > 0
-                ? new String[]{AppConfig.HOME_URL, AppConfig.STORE_URL}
-                : new String[]{AppConfig.HOME_URL};
-        for (String part : cookie.split(";")) {
-            String pair = part.trim();
-            if (pair.indexOf('=') <= 0) continue;
-            for (String u : urls) {
-                cm.setCookie(u, pair + "; Domain=" + AppConfig.SERVICE_DOMAIN_SUFFIX + "; Path=/; Secure");
-                cm.setCookie(u, pair + "; Path=/; Secure");
+        for (Map.Entry<String, String> e
+                : SessionStore.parsePairs(cookie).entrySet()) {
+            String name = e.getKey();
+            org.json.JSONObject a = attrs.optJSONObject(name);
+            long exp = a == null ? 0 : a.optLong("expiresAtMs", 0);
+            if (exp > 0 && exp <= now) continue; // expired: do not revive
+            String domain = a == null ? AppConfig.SERVICE_DOMAIN_SUFFIX
+                    : a.optString("domain", AppConfig.SERVICE_DOMAIN_SUFFIX);
+            String path = a == null ? "/" : a.optString("path", "/");
+            boolean httpOnly = a != null
+                    ? a.optBoolean("httpOnly", false)
+                    : isKnownHttpOnly(name);
+            String sameSite = a == null ? "Lax"
+                    : a.optString("sameSite", "");
+            StringBuilder sb = new StringBuilder();
+            sb.append(name).append('=').append(e.getValue());
+            if (domain.length() > 0) sb.append("; Domain=").append(domain);
+            sb.append("; Path=").append(path.length() > 0 ? path : "/");
+            sb.append("; Secure");
+            if (httpOnly) sb.append("; HttpOnly");
+            if (sameSite.length() > 0) {
+                sb.append("; SameSite=").append(sameSite);
             }
+            long maxAge = 0;
+            if (exp > now) maxAge = (exp - now) / 1000L;
+            else if ("bw_session".equals(name)) {
+                long tokenExp = SessionStore.expiresAt(ctx);
+                if (tokenExp > now) maxAge = (tokenExp - now) / 1000L;
+            }
+            if (maxAge > 0) sb.append("; Max-Age=").append(maxAge);
+            cm.setCookie(HOME_URL, sb.toString());
         }
         cm.flush();
+    }
+
+    /** Server cookies known HttpOnly (audit 2026-12-19). */
+    private static boolean isKnownHttpOnly(String name) {
+        return "bw_session".equals(name) || "bw_browser".equals(name)
+                || "bw_anon".equals(name);
     }
 
     /** True when a web session cookie already exists (1.0.x shell users). */
     public static boolean hasWebSessionCookie() {
         try {
             String c = CookieManager.getInstance().getCookie(HOME_URL);
-            return c != null && c.contains("bw_session=");
+            return c != null
+                    && SessionStore.sessionValue(c).length() > 0;
         } catch (Exception e) {
             return false;
         }
     }
 
-    public static void clearWebCookies() {
+    /**
+     * Delete only BotWork cookies (domain + host variants),
+     * leaving third-party sites in the built-in browser signed
+     * in. The old removeAllCookies kicked every site out.
+     */
+    public static void clearBotsworkCookies(Context ctx) {
         try {
             CookieManager cm = CookieManager.getInstance();
-            cm.removeAllCookies(null);
+            java.util.Set<String> names =
+                    new java.util.LinkedHashSet<String>();
+            if (ctx != null) {
+                names.addAll(SessionStore.parsePairs(
+                        SessionStore.cookie(ctx)).keySet());
+            }
+            String[] urls = AppConfig.STORE_URL.length() > 0
+                    ? new String[]{HOME_URL, AppConfig.STORE_URL,
+                            "https://auth." + AppConfig.SERVICE_HOST + "/"}
+                    : new String[]{HOME_URL,
+                            "https://auth." + AppConfig.SERVICE_HOST + "/"};
+            for (String u : urls) {
+                String live = cm.getCookie(u);
+                if (live != null) {
+                    names.addAll(SessionStore.parsePairs(live).keySet());
+                }
+            }
+            names.add("bw_session");
+            names.add("bw_browser");
+            names.add("bw_anon");
+            for (String name : names) {
+                for (String u : urls) {
+                    cm.setCookie(u, name
+                            + "=; Domain=" + AppConfig.SERVICE_DOMAIN_SUFFIX
+                            + "; Path=/; Secure"
+                            + "; HttpOnly; Max-Age=0");
+                    cm.setCookie(u, name
+                            + "=; Path=/; Secure; Max-Age=0");
+                }
+            }
             cm.flush();
         } catch (Exception ignored) {}
     }
 
-    /** Keep the encrypted store in sync with the live web session. */
-    private void syncSessionCookieBack() {
+    /**
+     * Full web-session teardown on logout / session death:
+     * BotWork cookies plus DOM storage (localStorage /
+     * IndexedDB), so the next account on this device cannot
+     * read the previous account's web state. Proxy settings
+     * and the email prefill are native and stay.
+     */
+    public static void clearWebSessionData(Context ctx) {
+        clearBotsworkCookies(ctx);
+        try {
+            WebStorage.getInstance().deleteAllData();
+        } catch (Exception ignored) {}
+    }
+
+    /** Back-compat name; now BotWork-scoped, not all sites. */
+    public static void clearWebCookies() {
+        clearWebSessionData(null);
+    }
+
+    /**
+     * Keep the encrypted store in sync with the live web
+     * session, and write a web logout back to native storage
+     * (2.0.24: previously a missing bw_session just returned,
+     * so the old cookie was revived on the next cold start).
+     */
+    private void syncSessionCookieBack(boolean fromPageFinished) {
         try {
             String host = Uri.parse(currentUrl).getHost();
             if (!LinkRouter.isBotsworkHost(host)) return;
             String live = CookieManager.getInstance().getCookie(currentUrl);
-            if (live == null || !live.contains("bw_session=")) return;
-            java.util.LinkedHashMap<String, String> map =
-                    new java.util.LinkedHashMap<String, String>();
-            for (String src : new String[]{SessionStore.cookie(this), live}) {
-                for (String part : src.split(";")) {
-                    String p = part.trim();
-                    int eq = p.indexOf('=');
-                    if (eq > 0) map.put(p.substring(0, eq), p.substring(eq + 1));
+            String liveSession = SessionStore.sessionValue(live);
+            if (liveSession.length() == 0) {
+                if (fromPageFinished) maybeWebLogout();
+                return;
+            }
+            LinkedHashMap<String, String> map = SessionStore.parsePairs(
+                    SessionStore.cookie(this));
+            LinkedHashMap<String, String> liveMap =
+                    SessionStore.parsePairs(live);
+            // At the site root, a known bw_* cookie that vanished
+            // from the live jar was deleted/expired server-side;
+            // prune it instead of growing the store forever.
+            String path = Uri.parse(currentUrl).getPath();
+            if (AppConfig.SERVICE_HOST.equals(host)
+                    && (path == null || path.length() == 0
+                        || "/".equals(path))) {
+                java.util.Iterator<String> it = map.keySet().iterator();
+                while (it.hasNext()) {
+                    String name = it.next();
+                    if (name.startsWith("bw_")
+                            && !liveMap.containsKey(name)) {
+                        it.remove();
+                    }
                 }
             }
-            StringBuilder sb = new StringBuilder();
-            for (java.util.Map.Entry<String, String> e : map.entrySet()) {
-                if (sb.length() > 0) sb.append("; ");
-                sb.append(e.getKey()).append('=').append(e.getValue());
-            }
-            SessionStore.updateCookie(this, sb.toString());
+            map.putAll(liveMap);
+            // If the web rotated bw_session, the stored
+            // attributes still carry the old expiry; refresh
+            // them from the token expiry so injection does not
+            // skip a live cookie as "expired".
+            org.json.JSONObject attrs =
+                    Api.parseAttrs(SessionStore.cookieAttrs(this));
+            try {
+                org.json.JSONObject a = attrs.optJSONObject("bw_session");
+                if (a == null) {
+                    a = new org.json.JSONObject();
+                    a.put("domain", AppConfig.SERVICE_DOMAIN_SUFFIX);
+                    a.put("path", "/");
+                    a.put("secure", true);
+                    a.put("httpOnly", true);
+                    a.put("sameSite", "Lax");
+                    attrs.put("bw_session", a);
+                }
+                long tokenExp = SessionStore.expiresAt(this);
+                if (tokenExp > 0) a.put("expiresAtMs", tokenExp);
+            } catch (Exception ignored) {}
+            SessionStore.updateCookie(this, SessionStore.joinPairs(map),
+                    attrs.toString());
         } catch (Exception ignored) {}
+    }
+
+    private void maybeWebLogout() {
+        // Only a real native session can be logged out from web.
+        if (!SessionStore.hasTokenAndCookie(this)) return;
+        // A refresh rotation mid-load also makes the live jar
+        // miss bw_session (server cleared the old cookie while
+        // the new pair is already saved): never clear then.
+        if (SessionRefresher.inFlight()) return;
+        String stored = SessionStore.sessionValue(
+                SessionStore.cookie(this));
+        if (sessionValueAtPageStart.length() > 0
+                && !stored.equals(sessionValueAtPageStart)) {
+            injectSessionCookie(this);
+            if (currentUrl != null && currentUrl.contains("/login")
+                    && webView != null) {
+                currentUrl = HOME_URL;
+                webView.loadUrl(HOME_URL);
+            }
+            return;
+        }
+        SessionStore.clear(this);
+        Api.resetCsrf();
+        BiometricGate.resetUnlock();
+        clearWebSessionData(this);
+        Toast.makeText(this,
+                AuthStrings.t(this, AuthStrings.SESSION_EXPIRED),
+                Toast.LENGTH_LONG).show();
+        goLogin(false);
     }
 
     @Override
@@ -361,7 +528,7 @@ public class WebActivity extends Activity {
     }
 
     /**
-     * Safe area, done natively: on some OEM Android builds the WebView
+     * Safe area, done natively: on some MyOS phones the WebView
      * painted under the status bar (decorFits was not honoured and
      * env(safe-area-inset-top) reported ~0), so the floating
      * three-segment top was clipped by the status bar. API 30+:
@@ -493,36 +660,46 @@ public class WebActivity extends Activity {
         }
     }
 
-    /** Native login screen only when the session is really gone. */
+    /**
+     * Session check on main-mode entry: refresh (rotating the
+     * token+cookie) instead of the old /api/app/me probe that
+     * kept zombie sessions whenever a web cookie existed.
+     * MainActivity already refreshed on cold start; this call
+     * is throttled there and covers direct WebActivity entry.
+     * Network failure keeps the session (weak hint inside
+     * SessionRefresher); only a 401 sends the user to login.
+     */
     private void validateSession() {
-        if (!SessionStore.isLoggedIn(this)) return; // web-cookie-only user
-        new Thread(new Runnable() {
-            @Override public void run() {
-                try {
-                    Api.Result r = Api.request(WebActivity.this, "GET", "/api/app/me", null);
-                    if (r.status == 401 || r.status == 403) {
-                        runOnUiThread(new Runnable() {
-                            @Override public void run() {
-                                if (hasWebSessionCookie()) return;
-                                Toast.makeText(WebActivity.this,
-                                        "登录已过期，请重新登录", Toast.LENGTH_LONG).show();
-                                SessionStore.clear(WebActivity.this);
-                                Api.resetCsrf();
-                                goLogin();
-                            }
-                        });
-                    }
-                } catch (Exception ignored) {
-                    // Offline / proxy down: keep the session, the
-                    // error overlay offers the escapes.
+        if (!SessionStore.isLoggedIn(this)) return;
+        SessionRefresher.refresh(this, false,
+                new SessionRefresher.Callback() {
+            @Override public void onResult(int outcome) {
+                if (isFinishing()) return;
+                if (outcome == SessionRefresher.AUTH_DEAD) {
+                    Toast.makeText(WebActivity.this,
+                            AuthStrings.t(WebActivity.this,
+                                    AuthStrings.SESSION_EXPIRED),
+                            Toast.LENGTH_LONG).show();
+                    clearWebSessionData(WebActivity.this);
+                    goLogin(false);
+                } else if (outcome == SessionRefresher.OK
+                        && currentUrl != null
+                        && currentUrl.contains("/login")
+                        && webView != null) {
+                    // Page had landed on web login with the old
+                    // cookie; the fresh one is injected already.
+                    currentUrl = HOME_URL;
+                    webView.loadUrl(HOME_URL);
                 }
             }
-        }, "me").start();
+        });
     }
 
-    private void goLogin() {
+    void goLogin(boolean biometricFallback) {
         Intent i = new Intent(this, LoginActivity.class);
-        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (biometricFallback) i.putExtra("biometric_fallback", true);
+        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(i);
         finish();
     }
@@ -1104,6 +1281,8 @@ public class WebActivity extends Activity {
             }
             @Override public void onPageStarted(WebView v, String url, Bitmap favicon) {
                 pageStarted = true;
+                sessionValueAtPageStart = SessionStore.sessionValue(
+                        SessionStore.cookie(WebActivity.this));
                 if (url != null) currentUrl = url;
                 pollDomReady();
                 errorView.setVisibility(View.GONE);
@@ -1121,7 +1300,7 @@ public class WebActivity extends Activity {
                 hideLoading();
                 errorView.setVisibility(View.GONE);
                 CookieManager.getInstance().flush();
-                syncSessionCookieBack();
+                syncSessionCookieBack(true);
                 refreshBarState();
                 maybePrefillAskText();
                 if (extSpaceAction != null) extSpaceAction.maybeRun(url);
@@ -2021,6 +2200,58 @@ public class WebActivity extends Activity {
                 }
             });
         }
+        if (mainMode && !floatingMode) {
+            maybeBiometricRelock();
+            SessionRefresher.maybeRefreshOnResume(this,
+                    new SessionRefresher.Callback() {
+                @Override public void onResult(int outcome) {
+                    if (outcome == SessionRefresher.AUTH_DEAD
+                            && !isFinishing()) {
+                        Toast.makeText(WebActivity.this,
+                                AuthStrings.t(WebActivity.this,
+                                        AuthStrings.SESSION_EXPIRED),
+                                Toast.LENGTH_LONG).show();
+                        clearWebSessionData(WebActivity.this);
+                        goLogin(false);
+                    }
+                }
+            });
+        }
+    }
+
+    /**
+     * Foreground return after the relock timeout: prompt again.
+     * Failure/cancel goes to password login with the session
+     * kept (never cleared, account never locked).
+     */
+    private void maybeBiometricRelock() {
+        if (relockPromptShowing || isFinishing()) return;
+        if (!SessionStore.isLoggedIn(this)) return;
+        if (!BiometricGate.shouldPrompt(this)) return;
+        int avail = BiometricGate.availability(this);
+        if (avail != BiometricGate.AVAILABLE) {
+            Toast.makeText(this,
+                    BiometricGate.unavailableText(this, avail),
+                    Toast.LENGTH_LONG).show();
+            goLogin(true);
+            return;
+        }
+        relockPromptShowing = true;
+        BiometricGate.prompt(this,
+                AuthStrings.t(this, AuthStrings.BIO_SUB),
+                new BiometricGate.Callback() {
+            @Override public void onSuccess() {
+                relockPromptShowing = false;
+            }
+            @Override public void onFallback(String message) {
+                relockPromptShowing = false;
+                if (message != null && message.length() > 0) {
+                    Toast.makeText(WebActivity.this, message,
+                            Toast.LENGTH_LONG).show();
+                }
+                goLogin(true);
+            }
+        });
     }
 
     @Override
@@ -2031,7 +2262,7 @@ public class WebActivity extends Activity {
         // transient pause (file chooser, permission dialog) is
         // what made returning feel like a reload. Just persist
         // cookies (flush is async) and the live session.
-        syncSessionCookieBack();
+        syncSessionCookieBack(false);
         CookieManager.getInstance().flush();
     }
 
@@ -2039,6 +2270,7 @@ public class WebActivity extends Activity {
     protected void onStop() {
         super.onStop();
         if (floatingMode) FloatingBubbleService.setCardOpen(false);
+        if (mainMode && !floatingMode) BiometricGate.noteBackground();
     }
 
     @Override

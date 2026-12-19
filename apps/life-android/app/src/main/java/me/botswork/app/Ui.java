@@ -66,7 +66,8 @@ public final class Ui {
             ICON_LOGOUT = 10, ICON_CHEVRON = 11, ICON_STOP = 12, ICON_REFRESH = 13,
             ICON_CLOSE = 14, ICON_EXTERNAL = 15, ICON_ACCOUNT = 16, ICON_INFO = 17, ICON_SEARCH = 18, ICON_PIN = 19,
             ICON_MENU = 20, ICON_MIC = 21, ICON_EDIT = 22, ICON_SETTINGS = 23,
-            ICON_MORE = 24, ICON_CAMERA = 25, ICON_DOWNLOAD = 26;
+            ICON_MORE = 24, ICON_CAMERA = 25, ICON_DOWNLOAD = 26,
+            ICON_QR = 27, ICON_FINGERPRINT = 28;
 
     public static final class IconView extends View {
         private final int kind;
@@ -353,6 +354,37 @@ public final class Ui {
                     canvas.drawCircle(cx, cy, 3.1f * s, paint);
                     break;
                 }
+                case ICON_QR:
+                    // Three finder squares + data dots, stroke only.
+                    canvas.drawRoundRect(new RectF(ox + 4 * s, oy + 4 * s,
+                            ox + 10 * s, oy + 10 * s), 1.5f * s, 1.5f * s, paint);
+                    canvas.drawRoundRect(new RectF(ox + 14 * s, oy + 4 * s,
+                            ox + 20 * s, oy + 10 * s), 1.5f * s, 1.5f * s, paint);
+                    canvas.drawRoundRect(new RectF(ox + 4 * s, oy + 14 * s,
+                            ox + 10 * s, oy + 20 * s), 1.5f * s, 1.5f * s, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                    canvas.drawCircle(ox + 7 * s, oy + 7 * s, 1.3f * s, paint);
+                    canvas.drawCircle(ox + 17 * s, oy + 7 * s, 1.3f * s, paint);
+                    canvas.drawCircle(ox + 7 * s, oy + 17 * s, 1.3f * s, paint);
+                    canvas.drawCircle(ox + 14.5f * s, oy + 14.5f * s, 1.2f * s, paint);
+                    canvas.drawCircle(ox + 19 * s, oy + 14.5f * s, 1.2f * s, paint);
+                    canvas.drawCircle(ox + 16.7f * s, oy + 19 * s, 1.2f * s, paint);
+                    paint.setStyle(Paint.Style.STROKE);
+                    break;
+                case ICON_FINGERPRINT:
+                    // Concentric fingerprint arcs, open at the base.
+                    canvas.drawArc(new RectF(ox + 5 * s, oy + 3.5f * s,
+                            ox + 19 * s, oy + 19 * s), 180, 180, false, paint);
+                    line(canvas, ox, oy, s, 5, 11, 5, 16);
+                    line(canvas, ox, oy, s, 19, 11, 19, 15);
+                    canvas.drawArc(new RectF(ox + 8 * s, oy + 6.5f * s,
+                            ox + 16 * s, oy + 16.5f * s), 180, 180, false, paint);
+                    line(canvas, ox, oy, s, 8, 11.5f, 8, 19);
+                    line(canvas, ox, oy, s, 16, 11.5f, 16, 18);
+                    canvas.drawArc(new RectF(ox + 10.2f * s, oy + 9 * s,
+                            ox + 13.8f * s, oy + 14.5f * s), 180, 180, false, paint);
+                    line(canvas, ox, oy, s, 12, 12.5f, 12, 20.5f);
+                    break;
                 default:
                     break;
             }
