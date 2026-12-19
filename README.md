@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.png" alt="Life logo" width="128" height="128">
+<img src="docs/assets/logo.svg" alt="Life logo" width="128" height="128">
 
 # Life-Agent
 
@@ -29,7 +29,7 @@ with tools, memory, and skills, on Android, Windows, Web, and Telegram.**
 
 <div align="center">
 
-<img src="docs/assets/screenshots.png" alt="Life screenshots: dark and light conversation with an interactive preview card, BYOK onboarding, and the model panel" width="100%">
+<img src="docs/assets/screenshots.svg" alt="Life screenshots: dark and light conversation with an interactive preview card, BYOK onboarding, and the model panel" width="100%">
 
 </div>
 
