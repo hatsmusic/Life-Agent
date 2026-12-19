@@ -76,7 +76,14 @@ public final class SessionStore {
                 .putString("email", email == null ? "" : email)
                 .putString("display_name",
                         displayName == null ? "" : displayName)
-                .putLong("expires_at", expiresAtMs);
+                .putLong("expires_at", expiresAtMs)
+                // Fresh session (login or rotation) landed: any
+                // rotation-pending marker for the old token is
+                // resolved in this same commit, and the save time
+                // throttles an immediate redundant re-rotation.
+                .remove("rotation_pending")
+                .putLong("last_session_saved_at",
+                        System.currentTimeMillis());
         if (cookieAttrsJson != null) {
             String encAttrs = ProxyManager.encrypt(cookieAttrsJson);
             if (cookieAttrsJson.length() > 0 && encAttrs.length() == 0) {
@@ -278,7 +285,39 @@ public final class SessionStore {
                 .remove("user_id")
                 .remove("display_name")
                 .remove("expires_at")
+                .remove("rotation_pending")
+                .remove("last_session_saved_at")
                 .commit();
+    }
+
+    /**
+     * Rotation guard (2.0.26): before a refresh request is sent,
+     * the SHA-256 of the token being rotated is committed here.
+     * If the outcome is uncertain (read timeout after the server
+     * may have rotated, 5xx, unusable 200, process death before
+     * the new token was saved), the marker survives and that
+     * token must never be presented again: re-presenting a
+     * rotated token reads as theft server-side and revokes the
+     * whole device family. Definitive non-rotation answers and
+     * a successful save() clear it.
+     */
+    public static boolean markRotationPending(Context ctx, String tokenHash) {
+        return prefs(ctx).edit()
+                .putString("rotation_pending", tokenHash).commit();
+    }
+
+    public static String rotationPendingHash(Context ctx) {
+        String v = prefs(ctx).getString("rotation_pending", "");
+        return v == null ? "" : v;
+    }
+
+    public static void clearRotationPending(Context ctx) {
+        prefs(ctx).edit().remove("rotation_pending").commit();
+    }
+
+    /** When a fresh session was last saved (login or rotation). */
+    public static long lastSessionSavedAt(Context ctx) {
+        return prefs(ctx).getLong("last_session_saved_at", 0);
     }
 
     /** Parse a cookie pair string into an ordered map. */

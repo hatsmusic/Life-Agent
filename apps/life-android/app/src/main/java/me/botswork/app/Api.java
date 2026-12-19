@@ -92,6 +92,17 @@ public final class Api {
         return open(ctx, url, connectMs, readMs, proxyWaitMs, false);
     }
 
+    /**
+     * The request may have reached the server but no usable
+     * answer came back (read timeout / connection drop after
+     * sending). For refresh this is the dangerous case: the
+     * server may already have rotated the token, so the old
+     * token must never be presented again.
+     */
+    public static final class UncertainException extends Exception {
+        public UncertainException(Throwable cause) { super(cause); }
+    }
+
     private static HttpURLConnection open(Context ctx, String url,
             int connectMs, int readMs, long proxyWaitMs,
             boolean forceBearer) throws Exception {
@@ -103,18 +114,29 @@ public final class Api {
         c.setInstanceFollowRedirects(false);
         c.setRequestProperty("Accept", "application/json");
         c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9");
+        // Cookie/Bearer attach at send time (attachAuth), not
+        // here: a connection opened before a refresh rotation
+        // but sent after it would otherwise present the rotated
+        // old token. forceBearer is carried by the caller.
+        return c;
+    }
+
+    /**
+     * Attach the freshest cookie + Bearer right before sending.
+     * While a refresh rotation is in flight, other requests ride
+     * the cookie only: presenting the about-to-die token after
+     * rotation reads as token reuse server-side (family
+     * revocation). The refresh call itself forces it.
+     */
+    private static void attachAuth(Context ctx, HttpURLConnection c,
+            boolean forceBearer) {
         String cookie = liveCookieHeader(ctx);
         if (cookie.length() > 0) c.setRequestProperty("Cookie", cookie);
         String token = SessionStore.token(ctx);
-        // While a refresh rotation is in flight, other requests
-        // ride the cookie only: presenting the about-to-die
-        // token after rotation reads as token reuse server-side
-        // (family revocation). The refresh call itself forces it.
         if (token.length() > 0
                 && (forceBearer || !SessionRefresher.inFlight())) {
             c.setRequestProperty("Authorization", "Bearer " + token);
         }
-        return c;
     }
 
     private static String readAll(InputStream in) throws Exception {
@@ -306,20 +328,57 @@ public final class Api {
     public static Result request(Context ctx, String method, String path,
             JSONObject body, boolean absorb,
             int connectMs, int readMs) throws Exception {
+        boolean forceBearer = "/api/app/refresh".equals(path);
         HttpURLConnection c = open(ctx, BASE + path, connectMs, readMs,
-                Math.min(8000, connectMs),
-                "/api/app/refresh".equals(path));
+                Math.min(8000, connectMs), forceBearer);
         c.setRequestMethod(method);
-        if (body != null) {
-            byte[] bytes = body.toString().getBytes("UTF-8");
-            c.setDoOutput(true);
-            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            c.setFixedLengthStreamingMode(bytes.length);
-            OutputStream os = c.getOutputStream();
-            os.write(bytes);
-            os.close();
+        attachAuth(ctx, c, forceBearer);
+        boolean sent = false;
+        try {
+            if (body != null) {
+                byte[] bytes = body.toString().getBytes("UTF-8");
+                c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setFixedLengthStreamingMode(bytes.length);
+                // From here the request may reach the server:
+                // failures are uncertain, not "never sent".
+                sent = true;
+                OutputStream os = c.getOutputStream();
+                os.write(bytes);
+                os.close();
+            } else {
+                sent = true;
+            }
+            return finish(ctx, c, absorb);
+        } catch (Exception e) {
+            if (sent && !definitelyNotSent(e)) {
+                throw new UncertainException(e);
+            }
+            throw e;
         }
-        return finish(ctx, c, absorb);
+    }
+
+    /**
+     * Connect-phase failures prove the request never reached the
+     * server (offline / DNS / proxy down / connect timeout), so a
+     * refresh token presented in it is still safe to present
+     * again. Read-phase timeouts prove nothing.
+     */
+    private static boolean definitelyNotSent(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof java.net.ConnectException
+                    || t instanceof java.net.UnknownHostException
+                    || t instanceof java.net.NoRouteToHostException) {
+                return true;
+            }
+            if (t instanceof java.net.SocketTimeoutException) {
+                String m = t.getMessage();
+                if (m != null && m.contains("failed to connect")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static String fetchCsrf(Context ctx) {
@@ -354,6 +413,7 @@ public final class Api {
     private static Result hostedOnce(Context ctx, String method, String path, JSONObject body) throws Exception {
         HttpURLConnection c = open(ctx, BASE + path);
         c.setRequestMethod(method);
+        attachAuth(ctx, c, false);
         if (!"GET".equals(method) && csrf.length() > 0) {
             c.setRequestProperty("X-CSRF-Token", csrf);
         }
@@ -386,6 +446,7 @@ public final class Api {
         HttpURLConnection c = open(ctx, BASE + path);
         c.setReadTimeout(120000);
         c.setRequestMethod("POST");
+        attachAuth(ctx, c, false);
         if (csrf.length() > 0) c.setRequestProperty("X-CSRF-Token", csrf);
         c.setRequestProperty("x-file-name", URLEncoder.encode(fileName, "UTF-8"));
         c.setRequestProperty("Content-Type", mime == null || mime.length() == 0
@@ -415,6 +476,7 @@ public final class Api {
                 + "/events" + (fromSeq > 0 ? "?fromSeq=" + fromSeq : "");
         HttpURLConnection c = open(ctx, BASE + path);
         c.setRequestMethod("GET");
+        attachAuth(ctx, c, false);
         c.setRequestProperty("Accept", "text/event-stream");
         c.setReadTimeout(90000); // framework heartbeats every ~15s
         int status = c.getResponseCode();

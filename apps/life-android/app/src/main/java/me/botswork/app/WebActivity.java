@@ -86,7 +86,7 @@ public class WebActivity extends Activity {
     public static final String EXTRA_FLOATING = "floating"; // true: floating-assistant card
     public static final String EXTRA_EXT_APP = "ext_app";
     public static final String EXTRA_EXT_ACTION = "ext_action";
-    public static final String HOME_URL = AppConfig.HOME_URL;
+    public static final String HOME_URL = "https://botswork.me/";
 
     private static final String TAG = "WebActivity";
     private static final int FILE_CHOOSER_REQUEST = 1001;
@@ -163,6 +163,12 @@ public class WebActivity extends Activity {
     // new one already saved natively).
     private String sessionValueAtPageStart = "";
     private boolean relockPromptShowing = false;
+    // 2.0.25: MainActivity defers web-UI init until the cold-start
+    // decision (login / lock / refresh) lands on the main UI.
+    // Activity.onCreate still runs synchronously via super below;
+    // only the WebView construction is deferred. Lifecycle
+    // callbacks before init must skip web logic (webView == null).
+    private boolean webInitDone = false;
     private int lastBlobToastKind = 0;
     private long lastBlobDownloadsOpenAt = 0;
 
@@ -228,8 +234,8 @@ public class WebActivity extends Activity {
             org.json.JSONObject a = attrs.optJSONObject(name);
             long exp = a == null ? 0 : a.optLong("expiresAtMs", 0);
             if (exp > 0 && exp <= now) continue; // expired: do not revive
-            String domain = a == null ? AppConfig.SERVICE_DOMAIN_SUFFIX
-                    : a.optString("domain", AppConfig.SERVICE_DOMAIN_SUFFIX);
+            String domain = a == null ? ".botswork.me"
+                    : a.optString("domain", ".botswork.me");
             String path = a == null ? "/" : a.optString("path", "/");
             boolean httpOnly = a != null
                     ? a.optBoolean("httpOnly", false)
@@ -288,11 +294,8 @@ public class WebActivity extends Activity {
                 names.addAll(SessionStore.parsePairs(
                         SessionStore.cookie(ctx)).keySet());
             }
-            String[] urls = AppConfig.STORE_URL.length() > 0
-                    ? new String[]{HOME_URL, AppConfig.STORE_URL,
-                            "https://auth." + AppConfig.SERVICE_HOST + "/"}
-                    : new String[]{HOME_URL,
-                            "https://auth." + AppConfig.SERVICE_HOST + "/"};
+            String[] urls = {HOME_URL, "https://store.botswork.me/",
+                    "https://auth.botswork.me/"};
             for (String u : urls) {
                 String live = cm.getCookie(u);
                 if (live != null) {
@@ -305,8 +308,7 @@ public class WebActivity extends Activity {
             for (String name : names) {
                 for (String u : urls) {
                     cm.setCookie(u, name
-                            + "=; Domain=" + AppConfig.SERVICE_DOMAIN_SUFFIX
-                            + "; Path=/; Secure"
+                            + "=; Domain=.botswork.me; Path=/; Secure"
                             + "; HttpOnly; Max-Age=0");
                     cm.setCookie(u, name
                             + "=; Path=/; Secure; Max-Age=0");
@@ -359,7 +361,7 @@ public class WebActivity extends Activity {
             // from the live jar was deleted/expired server-side;
             // prune it instead of growing the store forever.
             String path = Uri.parse(currentUrl).getPath();
-            if (AppConfig.SERVICE_HOST.equals(host)
+            if ("botswork.me".equals(host)
                     && (path == null || path.length() == 0
                         || "/".equals(path))) {
                 java.util.Iterator<String> it = map.keySet().iterator();
@@ -382,7 +384,7 @@ public class WebActivity extends Activity {
                 org.json.JSONObject a = attrs.optJSONObject("bw_session");
                 if (a == null) {
                     a = new org.json.JSONObject();
-                    a.put("domain", AppConfig.SERVICE_DOMAIN_SUFFIX);
+                    a.put("domain", ".botswork.me");
                     a.put("path", "/");
                     a.put("secure", true);
                     a.put("httpOnly", true);
@@ -426,9 +428,26 @@ public class WebActivity extends Activity {
         goLogin(false);
     }
 
+    /** MainActivity overrides: decide login/lock/main first. */
+    protected boolean deferWebInit() { return false; }
+
+    protected final boolean webInitDone() { return webInitDone; }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // MUST stay synchronous and unconditional: returning from
+        // onCreate without super.onCreate throws
+        // SuperNotCalledException (the 2.0.24 cold-start crash).
         super.onCreate(savedInstanceState);
+        if (!deferWebInit()) initWebUi(savedInstanceState);
+    }
+
+    /** Build the WebView UI. Runs once, from onCreate normally
+     *  or from MainActivity.proceedToMain after the cold-start
+     *  decision; never a second super.onCreate. */
+    protected final void initWebUi(Bundle savedInstanceState) {
+        if (webInitDone) return;
+        webInitDone = true;
         ui = Ui.of(this);
         Intent intent = getIntent();
         mainMode = intent != null && intent.getBooleanExtra(EXTRA_MAIN, false);
@@ -525,10 +544,11 @@ public class WebActivity extends Activity {
             // foreground surface. No-op when disabled (default).
             FloatingAssistant.ensureServiceIfEnabled(this);
         }
+        CrashGuard.markBootOkDelayed(this);
     }
 
     /**
-     * Safe area, done natively: on some MyOS phones the WebView
+     * Safe area, done natively: on Liam's MyOS phone the WebView
      * painted under the status bar (decorFits was not honoured and
      * env(safe-area-inset-top) reported ~0), so the floating
      * three-segment top was clipped by the status bar. API 30+:
@@ -1089,13 +1109,13 @@ public class WebActivity extends Activity {
                     }
                 }
             }));
-            l.addView(errorButton("备用入口重试", new View.OnClickListener() {
+            l.addView(errorButton("韩国备用入口重试", new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     errorView.setVisibility(View.GONE);
                     firstLoadDone = false;
                     showLoading();
                     scheduleLoadTimeout(true);
-                    currentUrl = AppConfig.mirrorUrl();
+                    currentUrl = "https://kr.botswork.me/";
                     webView.loadUrl(currentUrl);
                 }
             }));
@@ -2178,6 +2198,7 @@ public class WebActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!webInitDone) return; // lock/splash/login decision pending
         // Bubble hides while Life itself (main) or the floating
         // card is in front; it returns when the user leaves.
         if (floatingMode) FloatingBubbleService.setCardOpen(true);
@@ -2257,6 +2278,7 @@ public class WebActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (!webInitDone) return;
         if (mainMode) FloatingBubbleService.setMainForeground(false);
         // No webView.onPause()/pauseTimers(): pausing on every
         // transient pause (file chooser, permission dialog) is
@@ -2269,6 +2291,7 @@ public class WebActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        if (!webInitDone) return;
         if (floatingMode) FloatingBubbleService.setCardOpen(false);
         if (mainMode && !floatingMode) BiometricGate.noteBackground();
     }
@@ -2276,6 +2299,7 @@ public class WebActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        if (!webInitDone) return;
         // Only worth saving once a real page exists; restoring an
         // empty state would suppress the initial load.
         if (webView != null && firstLoadDone) webView.saveState(outState);
@@ -2283,6 +2307,7 @@ public class WebActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (!webInitDone) { super.onDestroy(); return; }
         if (permissionSheet != null) {
             try { permissionSheet.dismiss(); } catch (Exception ignored) {}
             permissionSheet = null;

@@ -30,6 +30,16 @@ import android.widget.Toast;
  *      in the background; only a 401 clears to login, network
  *      failure keeps the session with a weak hint.
  *
+ * 2.0.25 hotfix: super.onCreate runs first and synchronously
+ * (WebActivity.onCreate -> Activity.onCreate, web UI deferred
+ * via deferWebInit). 2.0.24 returned from onCreate on the
+ * login/lock branches without ever calling super, and on the
+ * main branch called it asynchronously after the refresh wait;
+ * Android throws SuperNotCalledException in both cases, which
+ * was the "login page appears, then Life has stopped, and it
+ * never opens again" crash loop. Startup failures now land on
+ * the login page in safe mode (CrashGuard) instead of dying.
+ *
  * A leftover web-only session cookie (1.0.x shell) no longer
  * counts as logged in by itself: without a native token there
  * is nothing to refresh, and the old OR check was the zombie
@@ -45,11 +55,60 @@ public class MainActivity extends WebActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
+    protected boolean deferWebInit() { return true; }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Synchronous, unconditional, first: see class doc.
+        super.onCreate(savedInstanceState);
+        try {
+            decideColdStart(savedInstanceState);
+        } catch (Throwable t) {
+            // Never die on the launcher path: safe-mode login is
+            // always reachable and can clear a damaged session.
+            CrashGuard.requestSafeMode(this, t);
+            try {
+                goLoginSafeMode();
+            } catch (Throwable ignored) {
+                finish();
+            }
+        }
+    }
+
+    private void decideColdStart(Bundle savedInstanceState) {
         Intent intent = getIntent();
         openProxy = intent != null
                 && intent.getBooleanExtra("open_proxy_settings", false);
         qrTicket = qrTicketFromIntent(intent);
+
+        // Quick-login deep links (OAuth callback / magic link)
+        // belong to LoginActivity, which validates state/token
+        // and exchanges them. Forward before any session
+        // decision: the user may be signed out (normal case) or
+        // switching accounts (magic asks first there).
+        if (intent != null && (QuickLogin.isOAuthCallback(intent.getData())
+                || QuickLogin.isMagicLink(intent.getData()))) {
+            boolean safe = CrashGuard.beginBoot(this);
+            Intent login = new Intent(this, LoginActivity.class);
+            login.setData(intent.getData());
+            if (safe) login.putExtra("safe_mode", true);
+            if (openProxy) login.putExtra("open_proxy_settings", true);
+            login.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(login);
+            finish();
+            return;
+        }
+
+        // 0) Previous launch crashed during startup: straight to
+        // safe-mode login (continue / clear-session recovery),
+        // skipping every step that might have been the crasher.
+        boolean bypassSafe = intent != null && intent.getBooleanExtra(
+                "bypass_safe_mode", false);
+        if (CrashGuard.beginBoot(this) && !bypassSafe) {
+            goLoginSafeMode();
+            return;
+        }
+        if (bypassSafe) CrashGuard.clearSafeMode(this);
 
         // 1) Plaintext migration / local damage.
         if (!SessionStore.migratePlaintext(this)) {
@@ -91,6 +150,14 @@ public class MainActivity extends WebActivity {
         Intent login = new Intent(this, LoginActivity.class);
         if (openProxy) login.putExtra("open_proxy_settings", true);
         if (noticeKey >= 0) login.putExtra("notice_key", noticeKey);
+        startActivity(login);
+        finish();
+    }
+
+    private void goLoginSafeMode() {
+        Intent login = new Intent(this, LoginActivity.class);
+        if (openProxy) login.putExtra("open_proxy_settings", true);
+        login.putExtra("safe_mode", true);
         startActivity(login);
         finish();
     }
@@ -153,6 +220,7 @@ public class MainActivity extends WebActivity {
         password.setLayoutParams(lp);
         root.addView(password);
         setContentView(root);
+        CrashGuard.markBootOkDelayed(this);
     }
 
     private void promptBiometric() {
@@ -164,7 +232,8 @@ public class MainActivity extends WebActivity {
             goLogin(true);
             return;
         }
-        BiometricGate.prompt(this,
+        try {
+            BiometricGate.prompt(this,
                 AuthStrings.t(this, AuthStrings.BIO_SUB),
                 new BiometricGate.Callback() {
             @Override public void onSuccess() {
@@ -178,7 +247,12 @@ public class MainActivity extends WebActivity {
                 // Stay on the lock screen: retry unlock, or tap
                 // "use account password". Session is untouched.
             }
-        });
+            });
+        } catch (Throwable t) {
+            // Prompt construction failing (ROM quirks) must not
+            // lock the user out: password login, session kept.
+            goLogin(true);
+        }
     }
 
     private void refreshThenProceed(final Bundle savedInstanceState) {
@@ -267,7 +341,13 @@ public class MainActivity extends WebActivity {
         main.putExtra(WebActivity.EXTRA_URL,
                 deep != null ? deep : WebActivity.HOME_URL);
         setIntent(main);
-        super.onCreate(savedInstanceState);
+        try {
+            initWebUi(savedInstanceState);
+        } catch (Throwable t) {
+            CrashGuard.requestSafeMode(this, t);
+            goLoginSafeMode();
+            return;
+        }
         if (openProxy) {
             startActivity(new Intent(this, ProxySettingsActivity.class));
         }
@@ -275,6 +355,30 @@ public class MainActivity extends WebActivity {
 
     @Override
     protected void onNewIntent(Intent intent) {
+        if (!webInitDone()) {
+            // Still deciding (lock/splash) or finishing toward
+            // login: remember the newest intent for
+            // proceedToMain; WebActivity.onNewIntent assumes a
+            // built WebView and must not run yet.
+            if (intent != null) {
+                setIntent(intent);
+                String t = qrTicketFromIntent(intent);
+                if (t != null) qrTicket = t;
+                if (intent.getBooleanExtra(
+                        "open_proxy_settings", false)) {
+                    openProxy = true;
+                }
+            }
+            return;
+        }
+        if (intent != null && (QuickLogin.isOAuthCallback(intent.getData())
+                || QuickLogin.isMagicLink(intent.getData()))) {
+            Intent login = new Intent(this, LoginActivity.class);
+            login.setData(intent.getData());
+            login.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(login);
+            return;
+        }
         if (intent != null
                 && intent.getBooleanExtra("open_proxy_settings", false)) {
             startActivity(new Intent(this, ProxySettingsActivity.class));
@@ -296,7 +400,7 @@ public class MainActivity extends WebActivity {
         }
     }
 
-    /** <service>/qr-login?t=<ticket> deep link. */
+    /** https://botswork.me/qr-login?t=<ticket> deep link. */
     private String qrTicketFromIntent(Intent intent) {
         try {
             if (intent == null || intent.getData() == null) return null;

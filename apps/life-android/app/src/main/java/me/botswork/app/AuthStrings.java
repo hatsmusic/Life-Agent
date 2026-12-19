@@ -24,12 +24,23 @@ public final class AuthStrings {
             QR_DEVICE = 27, QR_ACCOUNT = 28, QR_CHECKING = 29,
             QR_CONFIRMING = 30, SESSION_EXPIRED = 31, SESSION_WEAK = 32,
             SESSION_BROKEN = 33, QR_SETTING_SUB = 34, QR_NEED_LOGIN = 35,
-            QR_TORCH = 36, DONE = 37, UNLOCK = 38, QR_SESSION_DEAD = 39;
+            QR_TORCH = 36, DONE = 37, UNLOCK = 38, QR_SESSION_DEAD = 39,
+            SAFE_MODE = 40, SAFE_CLEAR = 41, SAFE_CONTINUE = 42,
+            SAFE_CLEARED = 43,
+            OAUTH_BTN = 44, OAUTH_SUB = 45, MAGIC_BTN = 46,
+            TG_BTN = 47, OR_PASSWORD = 48, QR_AFTER_LOGIN = 49,
+            OAUTH_CANCELLED = 50, OAUTH_FAILED = 51,
+            OAUTH_MISMATCH = 52, MAGIC_SENT = 53,
+            MAGIC_UNAVAILABLE = 54, MAGIC_EXPIRED = 55,
+            TG_UNAVAILABLE = 56, TG_WAITING = 57, TG_EXPIRED = 58,
+            TG_DENIED = 59, BROWSER_FAILED = 60, MAGIC_WAIT = 61,
+            SIGNING_IN = 62, MAGIC_SWITCH = 63;
 
     public static String t(Context ctx, int idx) {
         String[] arr = textsFor(PermissionSheet.normalizeLang(null));
         if (arr == null) arr = EN;
-        return idx < arr.length ? arr[idx] : EN[idx];
+        if (idx >= 0 && idx < arr.length) return arr[idx];
+        return idx >= 0 && idx < EN.length ? EN[idx] : "";
     }
 
     private static String[] textsFor(String lang) {
@@ -77,7 +88,9 @@ public final class AuthStrings {
         "用已登录的账号确认网站登录",
         "先在 Life 里登录账号，才能扫码确认网站登录。登录后在设置里也能扫码。",
         "手电筒", "完成", "解锁",
-        "App 登录已失效，请先重新登录，再扫码。"};
+        "App 登录已失效，请先重新登录，再扫码。",
+        "上次启动没能完成，已进入安全模式。可以继续进入，或清除本机保存的登录信息后重新登录（邮箱和代理设置会保留）。", "清除本机登录信息", "继续进入 Life", "已清除，请重新登录",
+        "用网站账号登录", "浏览器里已登录的话，点一下同意就能进", "邮箱登录链接", "Telegram 登录", "或用邮箱和密码", "已登录后帮网站登录", "已取消授权，没有登录。", "这次授权已过期或已被使用，请重新点一次。", "这次返回对不上刚才的请求，已拒绝，请重新试。", "若邮箱已注册，登录链接已发送，请查收邮箱。", "邮箱登录链接暂时不可用，请用其他方式登录。", "这个登录链接已过期或已被使用，请重新发送。", "Telegram 登录暂时不可用，请用其他方式登录。", "已打开 Telegram，请在那边确认登录，确认后会自动回来。", "这次 Telegram 登录已过期，请重新点一次。", "Telegram 那边没有确认这次登录。", "没能打开浏览器，请检查默认浏览器后重试。", "发送太频繁，请稍等", "正在登录…", "你已登录。用这个邮箱链接登录会切换到链接对应的账号，继续吗？"};
     private static final String[] EN = {
         "Unlock Life", "Confirm it is you with fingerprint or face",
         "Use account password instead",
@@ -108,7 +121,9 @@ public final class AuthStrings {
         "Confirm website sign-in with this account",
         "Sign in to Life first, then you can scan to confirm website sign-in. It is also in Settings after sign-in.",
         "Torch", "Done", "Unlock",
-        "The app sign-in is no longer valid. Sign in again, then scan."};
+        "The app sign-in is no longer valid. Sign in again, then scan.",
+        "The last launch did not finish, so Life opened in safe mode. Continue in, or clear the sign-in saved on this device and sign in again (email and proxy settings are kept).", "Clear saved sign-in on this device", "Continue into Life", "Cleared. Please sign in again.",
+        "Sign in with your website account", "Already signed in in your browser? One tap to approve", "Email sign-in link", "Sign in with Telegram", "Or use email and password", "After sign-in, helps the website sign in", "Authorization cancelled. You are not signed in.", "This authorization expired or was already used. Tap again.", "This return did not match the request, so it was refused. Try again.", "If that email is registered, a sign-in link is on its way.", "Email sign-in links are unavailable right now. Use another way.", "This sign-in link expired or was already used. Send a new one.", "Telegram sign-in is unavailable right now. Use another way.", "Telegram is open. Confirm there and you will come back signed in.", "This Telegram sign-in expired. Tap again.", "Telegram did not confirm this sign-in.", "Could not open a browser. Check your default browser and retry.", "Too many sends. Please wait", "Signing in…", "You are already signed in. This email link will switch to the account it belongs to. Continue?"};
     private static final String[] ES = {
         "Desbloquear Life", "Confirma que eres tú con huella o rostro",
         "Usar la contraseña de la cuenta",
@@ -139,7 +154,9 @@ public final class AuthStrings {
         "Confirmar el inicio web con esta cuenta",
         "Inicia sesión en Life primero; luego podrás escanear para confirmar el inicio web. También está en Ajustes.",
         "Linterna", "Listo", "Desbloquear",
-        "El inicio de sesión de la app ya no es válido. Inicia sesión de nuevo y escanea."};
+        "El inicio de sesión de la app ya no es válido. Inicia sesión de nuevo y escanea.",
+        "El último inicio no terminó, así que Life se abrió en modo seguro. Continúa o borra el inicio de sesión guardado en este dispositivo y entra de nuevo (se conservan el correo y el proxy).", "Borrar el inicio de sesión guardado", "Continuar a Life", "Borrado. Inicia sesión de nuevo.",
+        "Iniciar sesión con tu cuenta web", "¿Ya tienes sesión en el navegador? Un toque para aprobar", "Enlace de acceso por correo", "Iniciar sesión con Telegram", "O usa correo y contraseña", "Tras iniciar sesión, ayuda a la web a entrar", "Autorización cancelada. No has iniciado sesión.", "Esta autorización caducó o ya se usó. Toca de nuevo.", "Esta respuesta no coincide con la solicitud y se rechazó. Inténtalo de nuevo.", "Si ese correo está registrado, el enlace de acceso va en camino.", "Los enlaces por correo no están disponibles ahora. Usa otra forma.", "Este enlace caducó o ya se usó. Envía uno nuevo.", "Telegram no está disponible ahora. Usa otra forma.", "Telegram está abierto. Confirma allí y volverás con sesión.", "Este acceso de Telegram caducó. Toca de nuevo.", "Telegram no confirmó este inicio de sesión.", "No se pudo abrir un navegador. Revisa el predeterminado y reintenta.", "Demasiados envíos. Espera", "Iniciando sesión…", "Ya tienes sesión. Este enlace cambiará a la cuenta a la que pertenece. ¿Continuar?"};
     private static final String[] FR = {
         "Déverrouiller Life", "Confirmez votre identité par empreinte ou visage",
         "Utiliser le mot de passe du compte",
@@ -170,7 +187,9 @@ public final class AuthStrings {
         "Confirmer la connexion web avec ce compte",
         "Connectez-vous d'abord à Life, puis scannez pour confirmer la connexion web. Aussi dans les Réglages.",
         "Torche", "Terminé", "Déverrouiller",
-        "La connexion de l'appli n'est plus valide. Reconnectez-vous, puis scannez."};
+        "La connexion de l'appli n'est plus valide. Reconnectez-vous, puis scannez.",
+        "Le dernier lancement ne s'est pas terminé, Life s'ouvre donc en mode sans échec. Continuez, ou effacez la connexion enregistrée sur cet appareil et reconnectez-vous (e-mail et proxy conservés).", "Effacer la connexion enregistrée", "Continuer vers Life", "Effacé. Reconnectez-vous.",
+        "Se connecter avec votre compte web", "Déjà connecté dans le navigateur ? Un toucher pour approuver", "Lien de connexion par e-mail", "Se connecter avec Telegram", "Ou utilisez e-mail et mot de passe", "Après connexion, aide le site à se connecter", "Autorisation annulée. Vous n'êtes pas connecté.", "Cette autorisation a expiré ou a déjà servi. Touchez à nouveau.", "Ce retour ne correspond pas à la demande, il a été refusé. Réessayez.", "Si cet e-mail est enregistré, un lien de connexion arrive.", "Les liens par e-mail sont indisponibles pour le moment. Autre méthode.", "Ce lien a expiré ou a déjà servi. Envoyez-en un nouveau.", "Telegram est indisponible pour le moment. Autre méthode.", "Telegram est ouvert. Confirmez là-bas, vous reviendrez connecté.", "Cette connexion Telegram a expiré. Touchez à nouveau.", "Telegram n'a pas confirmé cette connexion.", "Impossible d'ouvrir un navigateur. Vérifiez le navigateur par défaut.", "Envois trop fréquents. Patientez", "Connexion…", "Vous êtes déjà connecté. Ce lien basculera vers le compte correspondant. Continuer ?"};
     private static final String[] DE = {
         "Life entsperren", "Mit Fingerabdruck oder Gesicht bestätigen",
         "Stattdessen Kontopasswort verwenden",
@@ -201,7 +220,9 @@ public final class AuthStrings {
         "Website-Anmeldung mit diesem Konto bestätigen",
         "Melde dich zuerst in Life an, dann kannst du die Website-Anmeldung per Scan bestätigen. Auch in den Einstellungen.",
         "Taschenlampe", "Fertig", "Entsperren",
-        "Die App-Anmeldung ist nicht mehr gültig. Erneut anmelden, dann scannen."};
+        "Die App-Anmeldung ist nicht mehr gültig. Erneut anmelden, dann scannen.",
+        "Der letzte Start wurde nicht abgeschlossen, daher öffnet Life im abgesicherten Modus. Weiter geht es direkt hinein, oder die auf diesem Gerät gespeicherte Anmeldung löschen und erneut anmelden (E-Mail und Proxy bleiben erhalten).", "Gespeicherte Anmeldung löschen", "Weiter zu Life", "Gelöscht. Bitte erneut anmelden.",
+        "Mit Website-Konto anmelden", "Im Browser schon angemeldet? Ein Tipp zum Bestätigen", "Anmelde-Link per E-Mail", "Mit Telegram anmelden", "Oder E-Mail und Passwort verwenden", "Nach der Anmeldung hilft es der Website beim Anmelden", "Autorisierung abgebrochen. Du bist nicht angemeldet.", "Diese Autorisierung ist abgelaufen oder wurde schon verwendet. Erneut tippen.", "Diese Rückmeldung passt nicht zur Anfrage und wurde abgelehnt. Erneut versuchen.", "Falls diese E-Mail registriert ist, ist ein Anmelde-Link unterwegs.", "E-Mail-Anmelde-Links sind gerade nicht verfügbar. Andere Methode nutzen.", "Dieser Anmelde-Link ist abgelaufen oder wurde schon verwendet. Neuen senden.", "Telegram-Anmeldung ist gerade nicht verfügbar. Andere Methode nutzen.", "Telegram ist offen. Dort bestätigen, dann geht es angemeldet zurück.", "Diese Telegram-Anmeldung ist abgelaufen. Erneut tippen.", "Telegram hat diese Anmeldung nicht bestätigt.", "Browser konnte nicht geöffnet werden. Standardbrowser prüfen und erneut versuchen.", "Zu viele Sendungen. Bitte warten", "Anmeldung läuft…", "Du bist bereits angemeldet. Dieser Link wechselt zu dem Konto, zu dem er gehört. Weiter?"};
     private static final String[] PT = {
         "Desbloquear o Life", "Confirme que é você com impressão digital ou rosto",
         "Usar a senha da conta",
@@ -232,7 +253,9 @@ public final class AuthStrings {
         "Confirmar o início web com esta conta",
         "Inicie sessão no Life primeiro; depois pode digitalizar para confirmar o início web. Também está nas Definições.",
         "Lanterna", "Concluir", "Desbloquear",
-        "O início de sessão da app já não é válido. Inicie sessão de novo e digitalize."};
+        "O início de sessão da app já não é válido. Inicie sessão de novo e digitalize.",
+        "O último arranque não terminou, por isso o Life abriu em modo de segurança. Continue ou limpe o início de sessão guardado neste dispositivo e entre de novo (o e-mail e o proxy são mantidos).", "Limpar o início de sessão guardado", "Continuar para o Life", "Limpo. Inicie sessão de novo.",
+        "Iniciar sessão com a conta do site", "Já tem sessão no navegador? Um toque para aprovar", "Link de acesso por e-mail", "Iniciar sessão com o Telegram", "Ou use e-mail e senha", "Depois de entrar, ajuda o site a iniciar sessão", "Autorização cancelada. Não iniciou sessão.", "Esta autorização expirou ou já foi usada. Toque de novo.", "Este retorno não corresponde ao pedido e foi recusado. Tente de novo.", "Se esse e-mail estiver registado, o link de acesso está a caminho.", "Links por e-mail indisponíveis agora. Use outra forma.", "Este link expirou ou já foi usado. Envie um novo.", "Telegram indisponível agora. Use outra forma.", "O Telegram está aberto. Confirme lá e voltará com sessão.", "Este acesso do Telegram expirou. Toque de novo.", "O Telegram não confirmou este início de sessão.", "Não foi possível abrir um navegador. Verifique o predefinido e tente de novo.", "Envios a mais. Aguarde", "A iniciar sessão…", "Já tem sessão. Este link mudará para a conta a que pertence. Continuar?"};
     private static final String[] RU = {
         "Разблокировать Life", "Подтвердите, что это вы, отпечатком или лицом",
         "Вместо этого пароль аккаунта",
@@ -263,7 +286,9 @@ public final class AuthStrings {
         "Подтвердить вход на сайте этим аккаунтом",
         "Сначала войдите в Life, затем сможете сканировать для подтверждения входа на сайте. Это также есть в настройках.",
         "Фонарь", "Готово", "Разблокировать",
-        "Вход в приложении больше не действителен. Войдите снова, затем сканируйте."};
+        "Вход в приложении больше не действителен. Войдите снова, затем сканируйте.",
+        "Прошлый запуск не завершился, поэтому Life открылся в безопасном режиме. Продолжите вход или удалите сохранённый на устройстве вход и войдите снова (почта и прокси сохранятся).", "Удалить сохранённый вход", "Продолжить в Life", "Удалено. Войдите снова.",
+        "Войти с аккаунтом сайта", "Уже вошли в браузере? Одно нажатие для подтверждения", "Ссылка для входа по почте", "Войти через Telegram", "Или используйте почту и пароль", "После входа помогает сайту войти", "Авторизация отменена. Вы не вошли.", "Эта авторизация истекла или уже использована. Нажмите снова.", "Этот ответ не соответствует запросу и отклонён. Попробуйте снова.", "Если эта почта зарегистрирована, ссылка для входа уже отправлена.", "Ссылки по почте сейчас недоступны. Используйте другой способ.", "Эта ссылка истекла или уже использована. Отправьте новую.", "Вход через Telegram сейчас недоступен. Используйте другой способ.", "Telegram открыт. Подтвердите там, и вы вернётесь в аккаунт.", "Этот вход через Telegram истёк. Нажмите снова.", "Telegram не подтвердил этот вход.", "Не удалось открыть браузер. Проверьте браузер по умолчанию и повторите.", "Слишком частые отправки. Подождите", "Вход…", "Вы уже вошли. Эта ссылка переключит на аккаунт, к которому она относится. Продолжить?"};
     private static final String[] JA = {
         "Life のロックを解除", "指紋または顔で本人確認",
         "アカウントのパスワードを使う",
@@ -294,7 +319,9 @@ public final class AuthStrings {
         "このアカウントでウェブサイトのログインを確認",
         "先に Life にログインすると、スキャンしてウェブサイトのログインを確認できます。設定にもあります。",
         "ライト", "完了", "ロック解除",
-        "アプリのログインは無効になりました。再ログインしてからスキャンしてください。"};
+        "アプリのログインは無効になりました。再ログインしてからスキャンしてください。",
+        "前回の起動が完了しなかったため、安全モードで開いています。そのまま続けるか、この端末に保存されたログイン情報を消して再ログインしてください（メールとプロキシ設定は保持されます）。", "保存されたログイン情報を消す", "Life に進む", "消去しました。再ログインしてください。",
+        "ウェブサイトのアカウントでログイン", "ブラウザでログイン済みなら、タップで承認するだけ", "メールログインリンク", "Telegram でログイン", "またはメールとパスワードで", "ログイン後、ウェブサイトのログインを手伝います", "承認をキャンセルしました。ログインしていません。", "この承認は期限切れか使用済みです。もう一度タップしてください。", "この戻りはリクエストと一致しないため拒否しました。再試行してください。", "そのメールが登録済みなら、ログインリンクを送信しました。", "メールリンクは現在利用できません。別の方法を使ってください。", "このリンクは期限切れか使用済みです。新しく送信してください。", "Telegram ログインは現在利用できません。別の方法を使ってください。", "Telegram を開きました。そちらで確認するとログインして戻ります。", "この Telegram ログインは期限切れです。もう一度タップしてください。", "Telegram 側で確認されませんでした。", "ブラウザを開けませんでした。既定のブラウザを確認して再試行してください。", "送信が多すぎます。少し待ってください", "ログイン中…", "すでにログインしています。このリンクのアカウントに切り替わります。続けますか？"};
     private static final String[] KO = {
         "Life 잠금 해제", "지문이나 얼굴로 본인 확인",
         "계정 비밀번호 사용",
@@ -325,7 +352,9 @@ public final class AuthStrings {
         "이 계정으로 웹사이트 로그인 확인",
         "먼저 Life에 로그인하면 스캔하여 웹사이트 로그인을 확인할 수 있습니다. 설정에도 있습니다.",
         "손전등", "완료", "잠금 해제",
-        "앱 로그인이 더 이상 유효하지 않습니다. 다시 로그인한 뒤 스캔하세요."};
+        "앱 로그인이 더 이상 유효하지 않습니다. 다시 로그인한 뒤 스캔하세요.",
+        "지난 실행이 완료되지 않아 안전 모드로 열렸습니다. 계속 들어가거나, 이 기기에 저장된 로그인 정보를 지우고 다시 로그인하세요(이메일과 프록시 설정은 유지됩니다).", "저장된 로그인 정보 지우기", "Life로 계속", "지웠습니다. 다시 로그인하세요.",
+        "웹사이트 계정으로 로그인", "브라우저에 이미 로그인했다면 한 번 탭해 승인하세요", "이메일 로그인 링크", "Telegram으로 로그인", "또는 이메일과 비밀번호 사용", "로그인 후 웹사이트 로그인을 돕습니다", "승인을 취소했습니다. 로그인되지 않았습니다.", "이 승인은 만료됐거나 이미 사용됐습니다. 다시 탭하세요.", "이 응답이 요청과 맞지 않아 거부했습니다. 다시 시도하세요.", "등록된 이메일이라면 로그인 링크를 보냈습니다.", "지금은 이메일 링크를 쓸 수 없습니다. 다른 방법을 사용하세요.", "이 링크는 만료됐거나 이미 사용됐습니다. 새로 보내세요.", "지금은 Telegram 로그인을 쓸 수 없습니다. 다른 방법을 사용하세요.", "Telegram을 열었습니다. 그곳에서 확인하면 로그인되어 돌아옵니다.", "이 Telegram 로그인은 만료됐습니다. 다시 탭하세요.", "Telegram에서 이 로그인을 확인하지 않았습니다.", "브라우저를 열 수 없습니다. 기본 브라우저를 확인하고 다시 시도하세요.", "너무 자주 보냈습니다. 잠시 기다리세요", "로그인 중…", "이미 로그인되어 있습니다. 이 링크의 계정으로 전환됩니다. 계속할까요?"};
     private static final String[] AR = {
         "فتح قفل Life", "أكّد أنك أنت ببصمة الإصبع أو الوجه",
         "استخدام كلمة مرور الحساب بدلاً من ذلك",
@@ -356,7 +385,9 @@ public final class AuthStrings {
         "تأكيد تسجيل دخول الموقع بهذا الحساب",
         "سجّل الدخول إلى Life أولاً، ثم يمكنك المسح لتأكيد تسجيل دخول الموقع. موجود أيضاً في الإعدادات.",
         "المصباح", "تم", "فتح القفل",
-        "تسجيل دخول التطبيق لم يعد صالحاً. سجّل الدخول مجدداً ثم امسح."};
+        "تسجيل دخول التطبيق لم يعد صالحاً. سجّل الدخول مجدداً ثم امسح.",
+        "لم يكتمل التشغيل الأخير، لذا فُتح Life في الوضع الآمن. تابع الدخول، أو امسح تسجيل الدخول المحفوظ على هذا الجهاز وسجّل الدخول مجدداً (يبقى البريد والبروكسي).", "مسح تسجيل الدخول المحفوظ", "المتابعة إلى Life", "تم المسح. سجّل الدخول مجدداً.",
+        "تسجيل الدخول بحساب الموقع", "مسجل الدخول في المتصفح؟ ضغطة واحدة للموافقة", "رابط تسجيل الدخول بالبريد", "تسجيل الدخول عبر Telegram", "أو استخدم البريد وكلمة المرور", "بعد تسجيل الدخول يساعد الموقع على الدخول", "أُلغي التفويض. لم تسجل الدخول.", "انتهت صلاحية هذا التفويض أو استُخدم من قبل. اضغط مجدداً.", "هذا الرد لا يطابق الطلب فتم رفضه. حاول مجدداً.", "إذا كان هذا البريد مسجلاً، فرابط تسجيل الدخول في الطريق.", "روابط البريد غير متاحة الآن. استخدم طريقة أخرى.", "انتهت صلاحية هذا الرابط أو استُخدم من قبل. أرسل واحداً جديداً.", "تسجيل الدخول عبر Telegram غير متاح الآن. استخدم طريقة أخرى.", "Telegram مفتوح. أكّد هناك وستعود مسجلاً للدخول.", "انتهت صلاحية تسجيل دخول Telegram هذا. اضغط مجدداً.", "لم يؤكد Telegram تسجيل الدخول هذا.", "تعذّر فتح متصفح. تحقق من المتصفح الافتراضي وأعد المحاولة.", "إرسال كثير جداً. انتظر قليلاً", "جارٍ تسجيل الدخول…", "أنت مسجل الدخول بالفعل. سيبدّل هذا الرابط إلى الحساب التابع له. متابعة؟"};
     private static final String[] HI = {
         "Life अनलॉक करें", "फ़िंगरप्रिंट या चेहरे से पुष्टि करें कि आप ही हैं",
         "इसके बजाय खाता पासवर्ड इस्तेमाल करें",
@@ -387,7 +418,9 @@ public final class AuthStrings {
         "इस खाते से वेबसाइट साइन-इन की पुष्टि करें",
         "पहले Life में साइन इन करें, फिर स्कैन करके वेबसाइट साइन-इन की पुष्टि कर सकते हैं। सेटिंग में भी है।",
         "टॉर्च", "हो गया", "अनलॉक करें",
-        "ऐप साइन-इन अब मान्य नहीं है। फिर साइन इन करके स्कैन करें।"};
+        "ऐप साइन-इन अब मान्य नहीं है। फिर साइन इन करके स्कैन करें।",
+        "पिछला लॉन्च पूरा नहीं हुआ, इसलिए Life सुरक्षित मोड में खुला है। आगे बढ़ें, या इस डिवाइस पर सहेजा साइन-इन साफ़ करके फिर साइन इन करें (ईमेल और प्रॉक्सी सेटिंग बनी रहेंगी)।", "सहेजा साइन-इन साफ़ करें", "Life में जारी रखें", "साफ़ हो गया। फिर साइन इन करें।",
+        "वेबसाइट खाते से साइन इन करें", "ब्राउज़र में पहले से साइन इन हैं? एक टैप में मंज़ूरी दें", "ईमेल साइन-इन लिंक", "Telegram से साइन इन करें", "या ईमेल और पासवर्ड इस्तेमाल करें", "साइन इन के बाद वेबसाइट को साइन इन करने में मदद करता है", "मंज़ूरी रद्द हुई। आप साइन इन नहीं हैं।", "यह मंज़ूरी समाप्त हो गई है या पहले इस्तेमाल हो चुकी है। फिर टैप करें।", "यह जवाब अनुरोध से मेल नहीं खाता, इसलिए अस्वीकार किया गया। फिर कोशिश करें।", "अगर वह ईमेल पंजीकृत है, तो साइन-इन लिंक भेजा जा रहा है।", "ईमेल लिंक अभी उपलब्ध नहीं हैं। दूसरा तरीका इस्तेमाल करें।", "यह लिंक समाप्त हो गया है या पहले इस्तेमाल हो चुका है। नया भेजें।", "Telegram साइन-इन अभी उपलब्ध नहीं है। दूसरा तरीका इस्तेमाल करें।", "Telegram खुला है। वहाँ पुष्टि करें, आप साइन इन होकर लौटेंगे।", "यह Telegram साइन-इन समाप्त हो गया है। फिर टैप करें।", "Telegram ने इस साइन-इन की पुष्टि नहीं की।", "ब्राउज़र नहीं खुल सका। डिफ़ॉल्ट ब्राउज़र जाँचकर फिर कोशिश करें।", "बहुत ज़्यादा भेजा गया। थोड़ा रुकें", "साइन इन हो रहा है…", "आप पहले से साइन इन हैं। यह लिंक अपने खाते पर बदल देगा। जारी रखें?"};
     private static final String[] ID = {
         "Buka kunci Life", "Konfirmasi itu Anda dengan sidik jari atau wajah",
         "Gunakan kata sandi akun",
@@ -418,7 +451,9 @@ public final class AuthStrings {
         "Konfirmasi masuk situs web dengan akun ini",
         "Masuk ke Life dulu, lalu Anda bisa memindai untuk mengonfirmasi masuk situs web. Ada juga di Pengaturan.",
         "Senter", "Selesai", "Buka kunci",
-        "Sesi masuk aplikasi tidak berlaku lagi. Masuk lagi, lalu pindai."};
+        "Sesi masuk aplikasi tidak berlaku lagi. Masuk lagi, lalu pindai.",
+        "Peluncuran terakhir tidak selesai, jadi Life dibuka dalam mode aman. Lanjutkan masuk, atau hapus data masuk yang tersimpan di perangkat ini dan masuk lagi (email dan pengaturan proxy tetap disimpan).", "Hapus data masuk tersimpan", "Lanjut ke Life", "Terhapus. Masuk lagi.",
+        "Masuk dengan akun situs web", "Sudah masuk di browser? Satu ketuk untuk menyetujui", "Tautan masuk lewat email", "Masuk dengan Telegram", "Atau gunakan email dan kata sandi", "Setelah masuk, membantu situs web masuk", "Otorisasi dibatalkan. Anda belum masuk.", "Otorisasi ini kedaluwarsa atau sudah dipakai. Ketuk lagi.", "Balasan ini tidak cocok dengan permintaan, jadi ditolak. Coba lagi.", "Jika email itu terdaftar, tautan masuk sedang dikirim.", "Tautan email sedang tidak tersedia. Gunakan cara lain.", "Tautan ini kedaluwarsa atau sudah dipakai. Kirim yang baru.", "Masuk Telegram sedang tidak tersedia. Gunakan cara lain.", "Telegram terbuka. Konfirmasi di sana dan Anda kembali sudah masuk.", "Masuk Telegram ini kedaluwarsa. Ketuk lagi.", "Telegram tidak mengonfirmasi masuk ini.", "Tidak dapat membuka browser. Periksa browser bawaan dan coba lagi.", "Terlalu sering mengirim. Tunggu sebentar", "Sedang masuk…", "Anda sudah masuk. Tautan ini akan beralih ke akun pemiliknya. Lanjutkan?"};
     private static final String[] VI = {
         "Mở khóa Life", "Xác nhận là bạn bằng vân tay hoặc khuôn mặt",
         "Dùng mật khẩu tài khoản thay thế",
@@ -449,7 +484,9 @@ public final class AuthStrings {
         "Xác nhận đăng nhập website bằng tài khoản này",
         "Đăng nhập Life trước, rồi bạn có thể quét để xác nhận đăng nhập website. Cũng có trong Cài đặt.",
         "Đèn pin", "Xong", "Mở khóa",
-        "Phiên đăng nhập ứng dụng không còn hiệu lực. Đăng nhập lại rồi quét."};
+        "Phiên đăng nhập ứng dụng không còn hiệu lực. Đăng nhập lại rồi quét.",
+        "Lần mở trước không hoàn tất nên Life mở ở chế độ an toàn. Tiếp tục vào, hoặc xóa thông tin đăng nhập đã lưu trên thiết bị này và đăng nhập lại (email và cài đặt proxy được giữ).", "Xóa thông tin đăng nhập đã lưu", "Tiếp tục vào Life", "Đã xóa. Hãy đăng nhập lại.",
+        "Đăng nhập bằng tài khoản website", "Đã đăng nhập trên trình duyệt? Chạm một lần để chấp thuận", "Liên kết đăng nhập qua email", "Đăng nhập bằng Telegram", "Hoặc dùng email và mật khẩu", "Sau khi đăng nhập, giúp website đăng nhập", "Đã hủy ủy quyền. Bạn chưa đăng nhập.", "Ủy quyền này đã hết hạn hoặc đã dùng. Chạm lại.", "Phản hồi này không khớp yêu cầu nên đã bị từ chối. Thử lại.", "Nếu email đó đã đăng ký, liên kết đăng nhập đang được gửi.", "Liên kết email hiện không khả dụng. Dùng cách khác.", "Liên kết này đã hết hạn hoặc đã dùng. Gửi liên kết mới.", "Đăng nhập Telegram hiện không khả dụng. Dùng cách khác.", "Telegram đã mở. Xác nhận ở đó rồi bạn sẽ quay lại đã đăng nhập.", "Đăng nhập Telegram này đã hết hạn. Chạm lại.", "Telegram không xác nhận đăng nhập này.", "Không mở được trình duyệt. Kiểm tra trình duyệt mặc định và thử lại.", "Gửi quá nhiều. Hãy chờ một chút", "Đang đăng nhập…", "Bạn đã đăng nhập. Liên kết này sẽ chuyển sang tài khoản của nó. Tiếp tục?"};
     private static final String[] TH = {
         "ปลดล็อก Life", "ยืนยันว่าเป็นคุณด้วยลายนิ้วมือหรือใบหน้า",
         "ใช้รหัสผ่านบัญชีแทน",
@@ -480,7 +517,9 @@ public final class AuthStrings {
         "ยืนยันการลงชื่อเข้าใช้เว็บไซต์ด้วยบัญชีนี้",
         "ลงชื่อเข้าใช้ Life ก่อน แล้วจึงสแกนเพื่อยืนยันการลงชื่อเข้าใช้เว็บไซต์ได้ มีในการตั้งค่าด้วย",
         "ไฟฉาย", "เสร็จสิ้น", "ปลดล็อก",
-        "การลงชื่อเข้าใช้แอปไม่ถูกต้องอีกต่อไป ลงชื่อเข้าใช้ใหม่แล้วสแกน"};
+        "การลงชื่อเข้าใช้แอปไม่ถูกต้องอีกต่อไป ลงชื่อเข้าใช้ใหม่แล้วสแกน",
+        "การเปิดครั้งก่อนไม่เสร็จสิ้น Life จึงเปิดในโหมดปลอดภัย เข้าต่อได้เลย หรือล้างข้อมูลลงชื่อเข้าใช้ที่บันทึกในอุปกรณ์นี้แล้วลงชื่อเข้าใช้ใหม่ (อีเมลและการตั้งค่าพร็อกซียังอยู่)", "ล้างข้อมูลลงชื่อเข้าใช้ที่บันทึกไว้", "เข้า Life ต่อ", "ล้างแล้ว โปรดลงชื่อเข้าใช้ใหม่",
+        "ลงชื่อเข้าใช้ด้วยบัญชีเว็บไซต์", "ลงชื่อเข้าใช้ในเบราว์เซอร์แล้ว? แตะครั้งเดียวเพื่ออนุมัติ", "ลิงก์ลงชื่อเข้าใช้ทางอีเมล", "ลงชื่อเข้าใช้ด้วย Telegram", "หรือใช้อีเมลและรหัสผ่าน", "หลังลงชื่อเข้าใช้ จะช่วยเว็บไซต์ลงชื่อเข้าใช้", "ยกเลิกการอนุญาตแล้ว คุณยังไม่ได้ลงชื่อเข้าใช้", "การอนุญาตนี้หมดอายุหรือถูกใช้แล้ว แตะอีกครั้ง", "การตอบกลับนี้ไม่ตรงกับคำขอ จึงถูกปฏิเสธ ลองใหม่", "หากอีเมลนั้นลงทะเบียนไว้ ลิงก์ลงชื่อเข้าใช้กำลังถูกส่ง", "ลิงก์อีเมลใช้ไม่ได้ในตอนนี้ ใช้วิธีอื่น", "ลิงก์นี้หมดอายุหรือถูกใช้แล้ว ส่งลิงก์ใหม่", "Telegram ใช้ไม่ได้ในตอนนี้ ใช้วิธีอื่น", "เปิด Telegram แล้ว ยืนยันที่นั่นแล้วคุณจะกลับมาพร้อมลงชื่อเข้าใช้", "การลงชื่อเข้าใช้ Telegram นี้หมดอายุแล้ว แตะอีกครั้ง", "Telegram ไม่ได้ยืนยันการลงชื่อเข้าใช้นี้", "เปิดเบราว์เซอร์ไม่ได้ ตรวจสอบเบราว์เซอร์เริ่มต้นแล้วลองใหม่", "ส่งบ่อยเกินไป โปรดรอ", "กำลังลงชื่อเข้าใช้…", "คุณลงชื่อเข้าใช้แล้ว ลิงก์นี้จะสลับไปยังบัญชีของลิงก์ ดำเนินการต่อ?"};
     private static final String[] TR = {
         "Life kilidini aç", "Parmak izi veya yüzle siz olduğunuzu onaylayın",
         "Bunun yerine hesap parolasını kullan",
@@ -511,5 +550,7 @@ public final class AuthStrings {
         "Web sitesi oturumunu bu hesapla onayla",
         "Önce Life'a oturum açın, sonra tarayarak web sitesi oturumunu onaylayabilirsiniz. Ayarlar'da da var.",
         "El feneri", "Bitti", "Kilidi aç",
-        "Uygulama oturumu artık geçerli değil. Tekrar oturum açıp tarayın."};
+        "Uygulama oturumu artık geçerli değil. Tekrar oturum açıp tarayın.",
+        "Son açılış tamamlanamadığı için Life güvenli modda açıldı. Devam edin ya da bu cihazda kayıtlı oturumu temizleyip yeniden oturum açın (e-posta ve proxy ayarları korunur).", "Kayıtlı oturumu temizle", "Life'a devam et", "Temizlendi. Tekrar oturum açın.",
+        "Web sitesi hesabıyla oturum aç", "Tarayıcıda zaten oturum açık mı? Onay için tek dokunuş", "E-posta ile oturum açma bağlantısı", "Telegram ile oturum aç", "Ya da e-posta ve parola kullan", "Oturum açtıktan sonra web sitesinin oturum açmasına yardım eder", "Yetkilendirme iptal edildi. Oturum açmadınız.", "Bu yetkilendirme dolmuş veya zaten kullanılmış. Tekrar dokunun.", "Bu yanıt istekle eşleşmediği için reddedildi. Tekrar deneyin.", "Bu e-posta kayıtlıysa oturum açma bağlantısı gönderiliyor.", "E-posta bağlantıları şu an kullanılamıyor. Başka yol kullanın.", "Bu bağlantı dolmuş veya zaten kullanılmış. Yenisini gönderin.", "Telegram ile oturum açma şu an kullanılamıyor. Başka yol kullanın.", "Telegram açık. Orada onaylayın, oturum açık döneceksiniz.", "Bu Telegram oturumu dolmuş. Tekrar dokunun.", "Telegram bu oturumu onaylamadı.", "Tarayıcı açılamadı. Varsayılan tarayıcıyı kontrol edip tekrar deneyin.", "Çok sık gönderildi. Biraz bekleyin", "Oturum açılıyor…", "Zaten oturum açık. Bu bağlantı ait olduğu hesaba geçecek. Devam edilsin mi?"};
 }

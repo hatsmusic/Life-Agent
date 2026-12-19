@@ -72,7 +72,27 @@ public final class SessionRefresher {
                 if (cb != null) waiters.add(cb);
                 return;
             }
-            if (!force && now - lastSuccessAt < 60000) {
+            // A previous rotation of this exact token ended
+            // uncertainly (or the process died mid-rotation):
+            // it may already be rotated server-side, so never
+            // present it again — that revokes the whole device
+            // family. One clean re-login instead.
+            String pending = SessionStore.rotationPendingHash(app);
+            if (pending.length() > 0
+                    && pending.equals(tokenHash(SessionStore.token(app)))) {
+                SessionStore.clear(app);
+                Api.resetCsrf();
+                WebActivity.clearBotsworkCookies(app);
+                deliver(cb, AUTH_DEAD);
+                return;
+            }
+            // 60s floor even when forced, counting a just-saved
+            // login/rotation from a previous process: rotating a
+            // brand-new token seconds after login (or on a rapid
+            // crash-reopen) only widens the reuse window.
+            long freshest = Math.max(lastSuccessAt,
+                    SessionStore.lastSessionSavedAt(app));
+            if (now - freshest < 60000) {
                 deliver(cb, OK);
                 return;
             }
@@ -135,13 +155,42 @@ public final class SessionRefresher {
         }
     }
 
+    private static String tokenHash(String token) {
+        try {
+            byte[] d = java.security.MessageDigest
+                    .getInstance("SHA-256")
+                    .digest(token.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : d) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static int doRefresh(Context app) {
+        // Commit the rotation marker BEFORE sending: if this
+        // process dies after the server rotated but before the
+        // new token is saved, the next process must not present
+        // the old token again (family revocation).
+        SessionStore.markRotationPending(app,
+                tokenHash(SessionStore.token(app)));
         Api.Result r;
         try {
             // Short timeouts: cold start must not hang on refresh.
             r = Api.request(app, "POST", "/api/app/refresh",
                     new JSONObject(), false, 6000, 8000);
+        } catch (Api.UncertainException e) {
+            // May already be rotated server-side: keep the
+            // marker, keep the cookie session for now, and let
+            // the next refresh attempt end in a clean re-login
+            // instead of a family revocation.
+            weakHint(app);
+            return KEPT;
         } catch (Exception e) {
+            // Definitely not sent (offline/DNS/proxy): the token
+            // was never presented, safe to retry later.
+            SessionStore.clearRotationPending(app);
             weakHint(app);
             return KEPT;
         }
@@ -152,13 +201,21 @@ public final class SessionRefresher {
             return AUTH_DEAD;
         }
         if (!r.ok() || r.json == null) {
-            // 404 = endpoint not deployed yet; 403 may be an edge
-            // challenge; 5xx is transient. Keep the session.
+            if (r.status >= 400 && r.status < 500) {
+                // Definitive refusal before rotation (403 edge
+                // challenge, 404 not deployed, 429 rate limit):
+                // token never rotated, safe to present again.
+                SessionStore.clearRotationPending(app);
+            }
+            // 5xx / unusable body: rotation may have happened;
+            // keep the marker (see UncertainException above).
             if (r.status != 404) weakHint(app);
             return KEPT;
         }
         String token = r.json.optString("token", "");
         if (token.length() == 0) {
+            // 200 without a token: cannot tell whether rotation
+            // happened; keep the marker.
             weakHint(app);
             return KEPT;
         }

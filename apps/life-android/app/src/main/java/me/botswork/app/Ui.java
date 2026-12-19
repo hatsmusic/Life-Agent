@@ -67,7 +67,7 @@ public final class Ui {
             ICON_CLOSE = 14, ICON_EXTERNAL = 15, ICON_ACCOUNT = 16, ICON_INFO = 17, ICON_SEARCH = 18, ICON_PIN = 19,
             ICON_MENU = 20, ICON_MIC = 21, ICON_EDIT = 22, ICON_SETTINGS = 23,
             ICON_MORE = 24, ICON_CAMERA = 25, ICON_DOWNLOAD = 26,
-            ICON_QR = 27, ICON_FINGERPRINT = 28;
+            ICON_QR = 27, ICON_FINGERPRINT = 28, ICON_MAIL = 29;
 
     public static final class IconView extends View {
         private final int kind;
@@ -384,6 +384,15 @@ public final class Ui {
                     canvas.drawArc(new RectF(ox + 10.2f * s, oy + 9 * s,
                             ox + 13.8f * s, oy + 14.5f * s), 180, 180, false, paint);
                     line(canvas, ox, oy, s, 12, 12.5f, 12, 20.5f);
+                    break;
+                case ICON_MAIL:
+                    // Envelope with a chevron flap, stroke only.
+                    canvas.drawRoundRect(new RectF(ox + 3.5f * s, oy + 6 * s,
+                            ox + 20.5f * s, oy + 18 * s), 2 * s, 2 * s, paint);
+                    p.moveTo(ox + 4.5f * s, oy + 7.5f * s);
+                    p.lineTo(ox + 12 * s, oy + 13 * s);
+                    p.lineTo(ox + 19.5f * s, oy + 7.5f * s);
+                    canvas.drawPath(p, paint);
                     break;
                 default:
                     break;
