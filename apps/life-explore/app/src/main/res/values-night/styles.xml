@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System dark: dark base so no white flash / white dialogs.
+         Manual theme override recolours chrome explicitly in code. -->
+    <style name="Theme.LifeBrowser" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101216</item>
+        <item name="android:colorPrimary">#101216</item>
+        <item name="android:colorPrimaryDark">#101216</item>
+        <item name="android:colorAccent">#F2F4F7</item>
+        <item name="android:statusBarColor">#101216</item>
+        <item name="android:navigationBarColor">#101216</item>
+    </style>
+</resources>

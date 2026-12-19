@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- botswork.me website theme: light -->
+    <color name="page_bg">#F3F3F3</color>
+    <color name="page_fg">#1C1C1C</color>
+    <color name="page_sub">#666666</color>
+</resources>

@@ -1,0 +1,5 @@
+name: video_prompt_workflow
+title: Write, generate, stitch, and frame-check AI video
+description: End-to-end AI video workflow with a structured prompt (duration and aspect, subject, setting, timed beats, camera, sound and dialogue, reference scope, exclusions), per-segment prompts for longer pieces, continuity anchors, stitching, and extracted-frame verification before delivery. Use when generating or revising AI video or a video prompt; skip for editing existing footage with no generation and for transcription. 视频提示词、分段拼接、抽帧验证时用。
+category: Work and knowledge
+include_in_prompt: false

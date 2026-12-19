@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Follows system dark/light; colours match Ui.bg / botswork.me
+         theme so window, status/nav bars and first WebView paint are
+         the same colour: no white flash, no bar flicker. Android 12+
+         splash background defaults to windowBackground. -->
+    <style name="Theme.BotWork" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F3F3F3</item>
+        <item name="android:colorPrimary">#1C1C1C</item>
+        <item name="android:colorPrimaryDark">#F3F3F3</item>
+        <item name="android:colorAccent">#1C1C1C</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">#F3F3F3</item>
+        <item name="android:navigationBarColor">#F3F3F3</item>
+        <item name="android:navigationBarDividerColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <!-- Floating-assistant card: translucent window, transparent
+         background (dim applied in code), card carries the theme
+         colour so there is no white/black flash. -->
+    <style name="Theme.BotWork.Floating" parent="@style/Theme.BotWork">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

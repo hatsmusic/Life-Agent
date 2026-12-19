@@ -1,0 +1,5 @@
+name: production_ops
+title: Operate production safely
+description: Audit, change, restart, and roll back production servers with backups, minimal diffs, and verification.
+category: Work and knowledge
+include_in_prompt: true

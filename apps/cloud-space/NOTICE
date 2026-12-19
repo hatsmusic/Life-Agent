@@ -1,0 +1,45 @@
+Cloud Space — third-party boundary
+==================================
+
+What is in this directory
+-------------------------
+Only the project's own Android shell layer: the four Java sources under
+app/src/main/java/me/botswork/cloudspace/ (MainActivity, BrowserActivity,
+AdminReceiver, InstallReceiver), its resources/manifest, and a cleaned
+build script. This shell is MIT-licensed (see LICENSE). It uses the
+Android managed-profile (work profile) APIs provided by the operating
+system; it contains no virtualization engine.
+
+What is NOT in this directory
+-----------------------------
+The production Cloud Space build additionally integrates a third-party
+user-space virtualization engine ("NewBlackbox" / BlackBox). That engine
+is NOT part of this repository: none of its source code, native libraries
+(including prebuilt Dobby static libraries), example app, or git history
+is included here, and this shell does not bundle or redistribute it.
+
+Engine license (conclusion only)
+--------------------------------
+The engine's own LICENSE file is the Apache License, Version 2.0, and its
+README states the same (Copyright 2022 BlackBox). Anyone who wants the
+engine must obtain it from its upstream project under that license and
+comply with its terms (including its NOTICE/attribution requirements and
+the licenses of its own bundled components such as Dobby, xDL,
+BlackReflection and FreeReflection, which the engine README credits).
+
+How to obtain the engine upstream
+---------------------------------
+Upstream project: NewBlackbox (BlackBox virtual engine), credited in its
+README to main developer ALEX502, building on VirtualApp/VirtualAPK.
+The checkout this project integrated was cloned from:
+  https://github.com/ALEX5402/NewBlackbox
+Refer to that repository's README/Docs for build and integration
+instructions (it requires a newer JDK/Android SDK/NDK than this shell).
+Integrating it is a separate step you perform yourself; audit it before
+use, as with any virtualization/hooking engine.
+
+Also excluded from this repository: signing keystores and passwords,
+release APKs, hosting/landing-page files, and local SDK/toolchain trees.
+Google apps (GMS/Play) are proprietary and are never bundled; the shell
+only helps the user import copies already present on their own device or
+downloaded by the user themselves.

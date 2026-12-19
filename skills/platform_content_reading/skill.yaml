@@ -1,0 +1,5 @@
+name: platform_content_reading
+title: Read platform content through checked channels
+description: Read or search public platform content such as X, Reddit, YouTube, Bilibili, Xiaohongshu, V2EX, and hot lists by routing built-in search, social, connector, and page-fetch tools first, naming the channel that actually answered, and labelling body, comments, and subtitles separately. Use when the user shares a platform link or asks what a platform is saying; skip posting or account actions, which need their own connector and approval. 读X帖子、小红书、B站、评论、字幕、热榜时用。
+category: Work and knowledge
+include_in_prompt: false

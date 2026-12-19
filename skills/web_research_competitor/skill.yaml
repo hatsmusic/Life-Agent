@@ -1,0 +1,5 @@
+name: web_research_competitor
+title: Research competitors with evidence
+description: Compare open source frameworks, closed products, and skills with licence, activity, and borrowable evidence before recommending upgrades.
+category: Work and knowledge
+include_in_prompt: false

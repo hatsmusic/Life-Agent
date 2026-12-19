@@ -1,0 +1,5 @@
+name: visible_change_update_affordance
+title: Visible change and update affordance after a deploy
+description: Visible-change and update affordance for Life-Agent — deployed but user sees no change, first-screen delta without touching approved top or composer, one-time 本次更新 notice, frontend version row, what-changed entry, stale-cache self-diagnosis. Use after any UI batch ships or when planning where a change becomes visible. Skip for release notes marketing and for cache mechanics (frontend_performance_old_webview).
+category: Work and knowledge
+include_in_prompt: false

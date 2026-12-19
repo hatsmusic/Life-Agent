@@ -1,0 +1,5 @@
+name: skill_inventory_health
+title: Inventory installed skills and flag health issues
+description: Read-only inventory of installed system and custom skills with duplicate, missing-description, oversized-body, and bundled-script flags, plus honest unknown usage. Use when the user asks what skills are installed, which are unused, duplicated, conflicting, or worth cleaning up. Skip for vetting one named third-party skill (security_audit) and for user-install lifecycle design (user_skill_plugin_lifecycle). 盘点技能、哪些吃灰、重复冲突、清理闲置技能时用。
+category: Work and knowledge
+include_in_prompt: false

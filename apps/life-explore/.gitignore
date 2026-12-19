@@ -1,0 +1,26 @@
+# Build output
+/build-lite/
+/build-gecko/
+/build/
+*.apk
+*.apk.idsig
+*.dex
+
+# Third-party artifacts fetched by tools/fetch_third_party.py
+# (see NOTICE.md; never commit these)
+/libs/
+*.aar
+*.jar
+*.so
+
+# Signing material: use your own keystore, never commit it
+*.keystore
+*.jks
+keystore/
+local.properties
+
+# Generated launcher PNGs (vector/SVG sources are committed instead)
+app/src/main/res/mipmap-*/ic_launcher*.png
+
+.DS_Store
+__pycache__/

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-builder/
+*.zip
+icon.ico
+icon-512.png

@@ -1,0 +1,5 @@
+name: cloudflare_dns
+title: Manage Cloudflare DNS and challenges
+description: Change Cloudflare DNS, proxy, and login challenges for the user's domains with read first checks and rollback.
+category: Work and knowledge
+include_in_prompt: false

@@ -1,0 +1,5 @@
+name: brand_identity_consistency
+title: Brand identity consistency across product surfaces
+description: Brand identity consistency audit for a product family — product names, app icon and avatar defaults, one-accent colour budget, splash drawer store and Telegram touchpoints reading as one product, no borrowed logos or provider branding confusion. Use when a new surface, rename, or icon change must match the family. Skip for BYOK provider identity routing (byok_provider_routing) and drawing individual UI icons (icon_system_craft).
+category: Work and knowledge
+include_in_prompt: false

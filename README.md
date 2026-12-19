@@ -16,11 +16,11 @@ with tools, memory, and skills, on Android, Windows, Web, and Telegram.**
 
 </div>
 
-> **Status:** Life-Agent is the open-source home of Life, opened in
-> batches. This tree (batch 1) contains the project documentation, a
-> curated set of generic agent/UI skills, and small self-developed
-> tools. Client application source joins in later batches, each after a
-> full secret-and-license audit. Nothing here contains production
+> **Status:** Life-Agent is the open-source home of Life. This tree
+> contains the client application source (Life, Life Explore, Cloud
+> Space shell, Windows), the full skills set, project documentation,
+> and small self-developed tools — everything that can be opened,
+> after a full secret-and-license audit. Nothing here contains production
 > configuration, user data, signing material, or third-party
 > closed-source components. The boundary is spelled out in
 > [NOTICE.md](NOTICE.md).
@@ -59,11 +59,11 @@ key, or personal content. On-device rendering may differ slightly.*
 
 | Feature | What it does | Source |
 | --- | --- | --- |
-| Conversation | Streaming chat, stop/queue follow-ups, suggestion chips, file & image attachments, interactive HTML preview cards in-conversation | Client source in a later batch; service closed |
-| Thinking process | Visible reasoning panel anchored above the composer, per-model thinking-depth control, humanised tool names (no raw markdown/internal names) | Client source in a later batch; service closed |
+| Conversation | Streaming chat, stop/queue follow-ups, suggestion chips, file & image attachments, interactive HTML preview cards in-conversation | Client source open in [`apps/`](apps/); service closed |
+| Thinking process | Visible reasoning panel anchored above the composer, per-model thinking-depth control, humanised tool names (no raw markdown/internal names) | Client source open in [`apps/`](apps/); service closed |
 | Tools (90+) | Web search/fetch, files, browser, scheduling, media, device and MCP tools; capability probed per endpoint+model, approval cards for sensitive actions | Service closed; tool-design skills open in [`skills/`](skills/README.md) |
 | Skills | Reusable Markdown playbooks the assistant (and our own build process) follows | ✅ Open here: [`skills/`](skills/README.md) |
-| BYOK multi-slot | Up to 8 named provider slots, chat-completions or responses dialect auto-detected, model list fetched and tapped to use, vendor-logo avatar | Rules open in [docs/byok.md](docs/byok.md); client in a later batch |
+| BYOK multi-slot | Up to 8 named provider slots, chat-completions or responses dialect auto-detected, model list fetched and tapped to use, vendor-logo avatar | Rules open in [docs/byok.md](docs/byok.md); client open in [`apps/life-android/`](apps/life-android/) |
 | Memory | Per-assistant memory and context management, honest context-usage display | Service closed |
 | Store | Paid digital-goods store (login-visible), guest purchase via Telegram | Closed (hosted service, not open source) |
 | Telegram link parsing | Send a platform link, get the image/video back — works without account binding | Bot operations closed |
@@ -73,10 +73,10 @@ key, or personal content. On-device rendering may differ slightly.*
 
 | Surface | What it is | Status |
 | --- | --- | --- |
-| Life (Android) | Main assistant app: conversation, tools, skills, BYOK model slots | In production (2.0.23); source in batch 2 |
-| Life Explore (Android) | Dual-engine browser companion | In production; source in batch 3 |
-| Cloud Space (Android) | Virtual-space app container | In production; source in batch 3 |
-| Life for Windows | Desktop companion | In production; source in batch 4 |
+| Life (Android) | Main assistant app: conversation, tools, skills, BYOK model slots | In production (2.0.23); source open in [`apps/life-android/`](apps/life-android/) |
+| Life Explore (Android) | Dual-engine browser companion | In production; source open in [`apps/life-explore/`](apps/life-explore/) |
+| Cloud Space (Android) | Virtual-space app container | In production; shell source open in [`apps/cloud-space/`](apps/cloud-space/), engine external |
+| Life for Windows | Desktop companion | In production; source open in [`apps/windows/`](apps/windows/) |
 | Web | Browser access to the same assistant | In production; not part of this repo yet |
 | Telegram bots | Chat entry points, including unbound link parsing | In production; bot operations stay closed |
 
@@ -103,7 +103,7 @@ flowchart LR
 ```
 
 Dashed nodes are closed parts of the hosted service (see
-[NOTICE.md](NOTICE.md)); everything else is opened batch by batch.
+[NOTICE.md](NOTICE.md)); client source is open under [`apps/`](apps/).
 Details: [docs/architecture.md](docs/architecture.md),
 [docs/byok.md](docs/byok.md), [docs/i18n.md](docs/i18n.md),
 [docs/skills.md](docs/skills.md),
@@ -123,8 +123,10 @@ from the download page:
 Then connect your own provider API key in the app — that is the whole
 setup. No hosted plan, no platform credits.
 
-**Explore this repository** — there is no application to build in this
-batch yet; the skills and tools run as-is:
+**Build from source** — each app under [`apps/`](apps/) carries its own
+README with prerequisites and build commands (bring your own signing
+key; third-party engines are fetched from upstream, never vendored).
+The skills and tools run as-is:
 
 ```bash
 git clone https://github.com/hatsmusic/Life-Agent.git
@@ -138,15 +140,15 @@ node tools/css-token-ratchet/check.mjs path/to/app.css
 sh tools/secret-scan/scan.sh .
 ```
 
-Client source arrives in batches (see roadmap): each codebase is
-published only after its secret-and-license audit, with signing and
-endpoint configuration removed — so early batches are documentation,
-skills, and tools rather than a buildable app.
+Client source was published after a per-codebase secret-and-license
+audit, with signing material and internal endpoint configuration
+removed; public product endpoints remain as configurable defaults.
 
 ## What is in this repository
 
 ```
 life-agent/
+|-- apps/        Client source: life-android, life-explore, cloud-space, windows
 |-- docs/        Architecture, BYOK rules, i18n, skills, scope, releases
 |   `-- assets/  Logo and screenshots used by this README
 |-- skills/      Generic, reusable agent/UI skills (Markdown playbooks)
@@ -177,14 +179,13 @@ for AI coding agents but read fine as human checklists. See
 
 ## Roadmap
 
-1. **Batch 1 (this tree):** documentation, generic skills, small tools.
-2. **Batch 2:** Android client source (Life) after secret/license audit
-   and removal of signing and endpoint configuration.
-3. **Batch 3:** Life Explore and Cloud Space shells, with third-party
-   engines (for example Gecko and virtual-space engines) referenced as
-   external dependencies, never vendored.
-4. **Batch 4:** Windows desktop shell.
-5. **Ongoing:** more skills and self-developed tools as they pass audit.
+1. **Done:** documentation, the full skills set, small tools, and all
+   client source that can be opened — Life, Life Explore, the Cloud
+   Space shell, and the Windows shell — after secret/license audits.
+   Third-party engines (Gecko, Xray, virtual-space engine) are
+   referenced as external dependencies, never vendored.
+2. **Ongoing:** keep client source in sync with releases; more skills
+   and self-developed tools as they pass audit.
 
 Explicitly **not** planned for open source: production server code and
 configuration, the store and payment/supply integrations, Telegram bot

@@ -1,0 +1,50 @@
+{
+  "author": "Bot Work",
+  "build": {
+    "appId": "me.botswork.app",
+    "directories": {
+      "output": "dist-builder"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-downloads.js",
+      "downloads.html",
+      "space-apps.js",
+      "package.json",
+      "icon.svg"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": true,
+      "perMachine": false
+    },
+    "productName": "Bot Work",
+    "win": {
+      "artifactName": "BotWork-${version}-win32-x64.${ext}",
+      "target": [
+        "zip"
+      ]
+    }
+  },
+  "description": "Bot Work desktop app for Windows — Electron wrapper around a configurable home URL (default https://botswork.me/, override with BOTWORK_HOME_URL)",
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0",
+    "electron-packager": "^17.1.2"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "bot-work",
+  "productName": "Bot Work",
+  "scripts": {
+    "dist": "electron-builder --win zip --x64",
+    "dist:portable": "electron-builder --win portable --x64",
+    "pack": "electron-packager . \"Bot Work\" --platform=win32 --arch=x64 --out=dist --overwrite --app-version=1.1.0 --executable-name=BotWork --asar",
+    "start": "electron .",
+    "zip": "node scripts/zip.js"
+  },
+  "version": "1.1.0"
+}

@@ -5,10 +5,14 @@ nothing closed is ever presented as open source.
 
 ## Open source (MIT, see LICENSE)
 
-Everything in this repository: documentation, the curated generic
-skills under `skills/`, and the self-developed tools under `tools/`.
-Client application source code joins this list batch by batch after a
-secret-and-license audit (see the roadmap in the README).
+Everything in this repository: documentation, the skills under
+`skills/`, the self-developed tools under `tools/`, and the client
+application source under `apps/` (Life, Life Explore, the Cloud Space
+shell, and the Windows shell). Per-app NOTICE files list third-party
+components and their licenses; those components are fetched from
+upstream at build time and are not vendored here. The Cloud Space
+virtual-space engine and the production host UI coupled to it are not
+in this repository (see `apps/cloud-space/NOTICE`).
 
 ## Not open source
 

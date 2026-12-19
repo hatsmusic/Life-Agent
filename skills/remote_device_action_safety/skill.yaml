@@ -1,0 +1,5 @@
+name: remote_device_action_safety
+title: Keep phone SSH terminal and remote actions safe and revocable
+description: Approval tiers, device-bound pairing and claim, expiring revocable grants, exact-tool always-allow, and audit for phone, SSH, terminal, browser, and external-app actions. Use before any assistant gains device or host reach.
+category: Work and knowledge
+include_in_prompt: false

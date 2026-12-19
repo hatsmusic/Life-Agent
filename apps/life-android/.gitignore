@@ -1,0 +1,26 @@
+# Build output
+build/
+*.apk
+*.apk.idsig
+*.aab
+
+# Signing material — never commit
+*.keystore
+*.jks
+keystore/
+*PASSWORD*.txt
+
+# Third-party binaries fetched per NOTICE.md
+libs/*.jar
+libs/*.aar
+app/src/main/jniLibs/**/*.so
+
+# Local SDK / toolchain
+sdk/
+tools/
+local.properties
+
+# Backups / editor noise
+*.bak-*
+backup-*/
+.DS_Store

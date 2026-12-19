@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">云空间</string>
+    <string name="admin_desc">云空间使用安卓工作资料创建独立系统空间，应用和数据与主空间分开。</string>
+</resources>

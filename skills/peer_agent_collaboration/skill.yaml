@@ -1,0 +1,5 @@
+name: peer_agent_collaboration
+title: Coordinate peer AI agents over MCP
+description: Connect and coordinate peer AI agents over MCP with usable-tool verification, one-step phone setup, explicit approval scopes, and per-assistant skill gap filling.
+category: Work and knowledge
+include_in_prompt: false

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+  <!-- Life Explore launcher mark: L + compass needle.
+       Same geometry as app/src/main/res/drawable/ic_launcher_*.xml.
+       Legacy PNGs are generated at build time by
+       tools/generate_launcher_icons.py; no PNG is committed. -->
+  <rect width="108" height="108" fill="#FAFAF8"/>
+  <path fill="#10131A" d="M30.7,27.2 L41.1,27.2 L41.1,72.7 L78.4,72.7 L78.4,83.5 L30.7,83.5 Z"/>
+  <path fill="#6B7280" d="M52.6,64.9 L72.8,51.0 L65.0,66.2 Z"/>
+  <path fill="#10131A" d="M52.6,64.9 L65.0,66.2 L46.5,74.8 Z"/>
+</svg>

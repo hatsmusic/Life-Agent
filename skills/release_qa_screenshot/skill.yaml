@@ -1,0 +1,5 @@
+name: release_qa_screenshot
+title: Release QA with screenshots
+description: Walk basic flows and screenshot new screens in both themes before delivering web, app, or game releases.
+category: Work and knowledge
+include_in_prompt: true

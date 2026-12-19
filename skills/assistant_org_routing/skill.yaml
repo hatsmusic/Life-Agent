@@ -1,0 +1,5 @@
+name: assistant_org_routing
+title: Organise assistants, routing, and task ownership
+description: Route multi-assistant, subagent, peer, skill, and tool work through a task ledger with one production writer, per-row approval scope, checkable handoffs, and no dropped directives. Use when several directives or batches run at once.
+category: Work and knowledge
+include_in_prompt: false

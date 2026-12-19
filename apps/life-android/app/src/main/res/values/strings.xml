@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Life</string>
+    <string name="loading">正在加载 Life…</string>
+    <string name="load_error">加载失败，请检查网络后重试</string>
+    <string name="retry">重试</string>
+    <string name="no_browser">没有可用的浏览器</string>
+    <string name="shortcut_proxy_short">代理设置</string>
+    <string name="shortcut_proxy_long">打开代理设置</string>
+    <string name="shortcut_artifacts_short">产物</string>
+    <string name="shortcut_artifacts_long">打开产物面板</string>
+    <string name="shortcut_team_short">团队</string>
+    <string name="shortcut_team_long">打开团队与企业</string>
+    <string name="shortcut_device_short">设备</string>
+    <string name="shortcut_device_long">打开设备与离线队列</string>
+</resources>

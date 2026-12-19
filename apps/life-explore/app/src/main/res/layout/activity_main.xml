@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.1.2 Chrome-style: ONE top bar (home | omnibox pill | tab-count
+     square | menu), no tab strip, no bottom bar. Search fires from the
+     keyboard action and from the first suggestion row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F7F8FA">
+
+    <LinearLayout
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp"
+        android:background="#F7F8FA">
+
+        <ImageButton
+            android:id="@+id/btn_home"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_home"
+            android:contentDescription="主页"
+            android:padding="14dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless" />
+
+        <!-- Omnibox pill: lock/search icon + URL/query + clear × -->
+        <LinearLayout
+            android:id="@+id/address_container"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginLeft="0dp"
+            android:layout_marginRight="0dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_address">
+
+            <ImageView
+                android:id="@+id/lock_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_search"
+                android:layout_marginLeft="12dp"
+                android:layout_marginRight="2dp" />
+
+            <EditText
+                android:id="@+id/address_bar"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:imeOptions="actionSearch"
+                android:inputType="textUri"
+                android:hint="搜索或输入网址"
+                android:textColorHint="#68707D"
+                android:textColor="#171A21"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/btn_bookmark_star"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_star"
+                android:contentDescription="收藏当前页"
+                android:padding="15dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless" />
+
+            <ImageButton
+                android:id="@+id/btn_clear_address"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_close"
+                android:contentDescription="清除"
+                android:visibility="gone"
+                android:padding="15dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless" />
+        </LinearLayout>
+
+        <!-- Spacer shown only on start page (omnibox hidden there) so
+             tab-count + menu stay at the right edge. -->
+        <View
+            android:id="@+id/toolbar_spacer"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"
+            android:visibility="gone" />
+
+        <!-- Tab-count square (Chrome-style): number in a rounded square,
+             tap opens the tab-overview grid. -->
+        <TextView
+            android:id="@+id/tab_count"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginLeft="0dp"
+            android:layout_marginRight="0dp"
+            android:text="1"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#171A21"
+            android:gravity="center" />
+
+        <ImageButton
+            android:id="@+id/btn_menu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_menu"
+            android:contentDescription="菜单"
+            android:padding="14dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless" />
+    </LinearLayout>
+
+    <!-- Omnibox suggestions (own ListView — never steals Enter).
+         Rows: icon | text | ↗ fill arrow, built in MainActivity. -->
+    <ListView
+        android:id="@+id/suggestions_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="420dp"
+        android:visibility="gone"
+        android:background="#FFFFFF"
+        android:divider="#EEF1F5"
+        android:dividerHeight="1dp" />
+
+    <ProgressBar
+        android:id="@+id/progress_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:visibility="gone" />
+
+    <!-- Web content + error page overlay -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:id="@+id/web_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/error_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone"
+            android:background="#F7F8FA"
+            android:padding="32dp">
+
+            <TextView
+                android:id="@+id/error_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="页面无法打开"
+                android:textSize="20sp"
+                android:textColor="#171A21" />
+
+            <TextView
+                android:id="@+id/error_msg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="请检查网络连接"
+                android:textSize="14sp"
+                android:textColor="#68707D"
+                android:gravity="center" />
+
+            <Button
+                android:id="@+id/btn_error_retry"
+                android:layout_width="220dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="24dp"
+                android:text="重新加载"
+                android:textSize="15sp"
+                android:textColor="#FFFFFF"
+                android:background="#171A21" />
+
+            <Button
+                android:id="@+id/btn_error_bing"
+                android:layout_width="220dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:text="换百度搜索这个词"
+                android:textSize="15sp"
+                android:textColor="#171A21"
+                android:background="#EEF1F5" />
+
+            <Button
+                android:id="@+id/btn_error_disable_proxy"
+                android:layout_width="220dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:text="关闭代理并重试"
+                android:textSize="15sp"
+                android:textColor="#171A21"
+                android:background="#F0F4F9"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btn_error_proxy_settings"
+                android:layout_width="220dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:text="打开代理设置"
+                android:textSize="15sp"
+                android:textColor="#171A21"
+                android:background="#EEF1F5" />
+
+            <Button
+                android:id="@+id/btn_error_home"
+                android:layout_width="220dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:text="回到起始页"
+                android:textSize="15sp"
+                android:textColor="#171A21"
+                android:background="#EEF1F5" />
+        </LinearLayout>
+    </FrameLayout>
+
+
+    <!-- 2.1.0 modern bottom toolbar -->
+    <LinearLayout
+        android:id="@+id/bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="18dp"
+        android:paddingRight="18dp"
+        android:background="#FFFFFF">
+        <ImageButton android:id="@+id/btn_back" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:src="@drawable/ic_back" android:contentDescription="后退" android:padding="13dp" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        <ImageButton android:id="@+id/btn_forward" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:src="@drawable/ic_forward" android:contentDescription="前进" android:padding="13dp" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        <ImageButton android:id="@+id/btn_bottom_home" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:src="@drawable/ic_home" android:contentDescription="主页" android:padding="13dp" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        <ImageButton android:id="@+id/btn_bottom_tabs" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:src="@drawable/ic_tabs" android:contentDescription="标签页" android:padding="13dp" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        <ImageButton android:id="@+id/btn_new_tab" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:src="@drawable/ic_plus" android:contentDescription="新标签页" android:padding="13dp" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+    </LinearLayout>
+</LinearLayout>

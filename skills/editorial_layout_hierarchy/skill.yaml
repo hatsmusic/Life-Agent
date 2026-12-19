@@ -1,0 +1,5 @@
+name: editorial_layout_hierarchy
+title: Editorial layout hierarchy and whitespace rhythm
+description: Editorial layout hierarchy and whitespace rhythm for Life-Agent screens — reading order, unequal visual weight instead of uniform grids, section pacing, grouping by proximity, one focal point per viewport, density matched to task. Use when a screen feels flat, evenly weighted, or card-grid templated. Skip for token values (design_tokens_typography) and navigation structure (app_web_information_architecture).
+category: Work and knowledge
+include_in_prompt: false

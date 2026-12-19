@@ -1,0 +1,5 @@
+name: telegram_bot_ops
+title: Operate Telegram bots
+description: Run Telegram bots with polling evidence, group controls, and Mini App checks.
+category: Work and knowledge
+include_in_prompt: false

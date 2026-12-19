@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark colours match Ui.bg (#0E0E0E, native root/WebView bg)
+         exactly; previously #1C1C1C here vs #0E0E0E in Ui made the
+         bars/window flash a lighter shade on launch. -->
+    <style name="Theme.BotWork" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E0E0E</item>
+        <item name="android:colorPrimary">#0E0E0E</item>
+        <item name="android:colorPrimaryDark">#0E0E0E</item>
+        <item name="android:colorAccent">#FFFFFF</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">#0E0E0E</item>
+        <item name="android:navigationBarColor">#0E0E0E</item>
+        <item name="android:navigationBarDividerColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <!-- Floating-assistant card: translucent window, transparent
+         background (dim applied in code), card carries the theme
+         colour so there is no white/black flash. -->
+    <style name="Theme.BotWork.Floating" parent="@style/Theme.BotWork">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,0 +1,5 @@
+name: live_fix_verification
+title: Verify a live fix, frontend deploy, or app build before reporting it
+description: Verify a service outage, web fix, frontend or UI deploy, sketch deliverable, or Android app build with positive live evidence, a logged-in phone-width render, and a basic-flow walkthrough before reporting it done or delivering it.
+category: Work and knowledge
+include_in_prompt: false

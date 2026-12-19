@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.1.1 neutral theme: light base so dialogs/settings/menus have
+         dark text on light; in-app dark mode recolours chrome explicitly. -->
+    <style name="Theme.LifeBrowser" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F7F8FA</item>
+        <item name="android:colorPrimary">#F7F8FA</item>
+        <item name="android:colorPrimaryDark">#F7F8FA</item>
+        <item name="android:colorAccent">#171A21</item>
+        <item name="android:statusBarColor">#F7F8FA</item>
+        <item name="android:navigationBarColor">#F7F8FA</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

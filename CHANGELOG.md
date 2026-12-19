@@ -7,6 +7,11 @@ not product releases.
 ## [Unreleased]
 
 ### Added
+- Client source for Life, Life Explore, the Cloud Space shell, and
+  Windows under `apps/`, plus the remaining skills (46 total), after
+  per-codebase secret and license audits. Third-party engines are
+  referenced, never vendored; signing material and internal endpoints
+  removed.
 - Batch 1 open-source tree: project documentation (architecture,
   BYOK rules, i18n, skills index, open-source scope), a curated set
   of generic agent/UI skills, and two self-developed tools
@@ -15,5 +20,5 @@ not product releases.
   GitHub issue/pull-request templates.
 
 ### Notes
-- Client application source code is planned for later batches after
-  per-codebase secret and license audits. See README roadmap.
+- Production server, store/payment, Telegram operations, and signing
+  material remain closed; see NOTICE.md.

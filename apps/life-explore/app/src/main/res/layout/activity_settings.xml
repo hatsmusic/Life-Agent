@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F7F8FA"
+    android:padding="22dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="设置"
+        android:textSize="28sp" android:textStyle="bold"
+        android:textColor="#171A21" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="默认搜索引擎"
+        android:textColor="#171A21"
+        android:textSize="16sp" />
+
+    <RadioGroup
+        android:id="@+id/rg_engine"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <RadioButton android:minHeight="48dp"
+            android:id="@+id/rb_baidu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="百度（默认，国内最可靠）"
+            android:textColor="#171A21" />
+
+        <RadioButton android:minHeight="48dp"
+            android:id="@+id/rb_bing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="必应国内版（cn.bing.com）"
+            android:textColor="#171A21" />
+
+        <RadioButton android:minHeight="48dp"
+            android:id="@+id/rb_bing_global"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="必应海外版（www.bing.com，非自由网络下可能打不开）"
+            android:textColor="#171A21" />
+
+        <RadioButton android:minHeight="48dp"
+            android:id="@+id/rb_google"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Google（非自由网络下可能打不开）"
+            android:textColor="#171A21" />
+
+        <RadioButton android:minHeight="48dp"
+            android:id="@+id/rb_duck"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DuckDuckGo（非自由网络下可能打不开）"
+            android:textColor="#171A21" />
+    </RadioGroup>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="说明：默认用百度搜索，非自由网络下也能搜。必应分国内版（cn.bing.com）和海外版（www.bing.com）；必应海外版、Google、DuckDuckGo 在非自由网络下可能打不开，选了它们又打不开时，约 3.5 秒后自动改用百度重新搜索同一个关键词。"
+        android:textSize="13sp"
+        android:textColor="#68707D" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="主页"
+        android:textColor="#171A21"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/et_homepage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="留空 = Life Explore 起始页，填网址 = 自定义主页"
+        android:textColor="#171A21"
+        android:textColorHint="#999999"
+        android:inputType="textUri"
+        android:singleLine="true" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="隐私与数据"
+        android:textColor="#171A21"
+        android:textSize="16sp" />
+
+    <Button android:minHeight="48dp"
+        android:id="@+id/btn_clear_history"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="清除历史记录"
+            android:textColor="#171A21" />
+
+    <Button android:minHeight="48dp"
+        android:id="@+id/btn_clear_cookies"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="清除 Cookie（会退出已登录的网站）"
+            android:textColor="#171A21" />
+
+    <Button android:minHeight="48dp"
+        android:id="@+id/btn_clear_cache"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="清除缓存"
+            android:textColor="#171A21" />
+
+    <TextView
+        android:id="@+id/tv_about"
+        android:textColor="#555555"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:textSize="14sp" />
+
+    <Button android:minHeight="48dp"
+        android:id="@+id/btn_back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="返回浏览器"
+            android:textColor="#171A21" />
+
+</LinearLayout>

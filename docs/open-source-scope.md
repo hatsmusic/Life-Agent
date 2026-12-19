@@ -1,16 +1,16 @@
 # Open-source scope
 
 This repository contains only self-developed open-source code and
-documentation, opened in audited batches.
+documentation, opened after audit.
 
 ## In scope
 
 - Generic agent/UI skills (Markdown playbooks) after removing
   production endpoints, personal paths, and internal process detail.
 - Small self-developed tools after a secret and license audit.
-- Client application source, batch by batch, after each codebase
-  passes the same audit and its signing/endpoint configuration is
-  removed.
+- Client application source under `apps/` (Life, Life Explore, the
+  Cloud Space shell, Windows), after each codebase passed the same
+  audit and its signing/internal endpoint configuration was removed.
 - Third-party components are referenced as external dependencies
   with upstream URL, license, and pinned version — never vendored.
   GPL/AGPL code is not mixed into this MIT tree.
@@ -28,7 +28,7 @@ documentation, opened in audited batches.
 
 ## Audit before publishing
 
-Every batch is scanned for secrets and internal identifiers
+Every addition is scanned for secrets and internal identifiers
 (`tools/secret-scan/`), reviewed file by file, and only then pushed.
 If something was published by mistake, it is treated as compromised
 and rotated, not merely deleted.

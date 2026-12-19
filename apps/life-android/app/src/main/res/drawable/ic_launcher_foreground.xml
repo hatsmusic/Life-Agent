@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vector approximation of the Life ribbon/orbit mark.
+     The original artwork is a raster PNG and is not shipped here;
+     replace this file (and assets/icon.svg) with your own icon if
+     you redistribute a fork. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- orbit ring -->
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-18">
+        <path
+            android:pathData="M14,54 a40,13 0 1,0 80,0 a40,13 0 1,0 -80,0"
+            android:strokeColor="#4D7CFE"
+            android:strokeWidth="3"
+            android:fillColor="#00000000" />
+    </group>
+    <!-- ribbon diamond -->
+    <path
+        android:pathData="M54,26 L78,50 L54,82 L30,50 Z"
+        android:fillColor="#E8EEFF" />
+    <path
+        android:pathData="M54,26 L78,50 L54,58 L30,50 Z"
+        android:fillColor="#7FA6FF" />
+    <path
+        android:pathData="M30,50 L54,58 L54,82 Z"
+        android:fillColor="#2F5BFF" />
+</vector>

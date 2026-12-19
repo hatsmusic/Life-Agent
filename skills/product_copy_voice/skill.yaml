@@ -1,0 +1,5 @@
+name: product_copy_voice
+title: Product copy voice and Chinese microcopy
+description: Chinese product microcopy voice and tone for Life-Agent — 中文产品文案语气, button verbs, settings labels, subtitles that serve the user instead of explaining the design, deleting design-rationale copy, plain error and empty-state wording. Use when writing or reviewing UI text in Chinese first. Skip for multilingual coverage plumbing and for marketing or social posts.
+category: Work and knowledge
+include_in_prompt: false

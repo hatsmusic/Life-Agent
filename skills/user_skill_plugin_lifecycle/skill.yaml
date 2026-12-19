@@ -1,0 +1,5 @@
+name: user_skill_plugin_lifecycle
+title: Let users install skills and plugins without trusting them blindly
+description: User-installable skill and plugin lifecycle for Life-Agent with permission disclosure, install-time scanning, per-assistant enablement, pinned updates, rollback, and safe export. Use when users, not only Muse, install skills.
+category: Work and knowledge
+include_in_prompt: false
