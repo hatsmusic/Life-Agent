@@ -1,0 +1,5 @@
+name: mcp_tool_design_eval
+title: Design and evaluate MCP tools for agents
+description: Design task-shaped MCP and framework tools with model-readable descriptions, strict schemas, tenant-scoped server checks, token-budgeted results, idempotent writes, and evals that measure tool selection. Use when adding or reviewing tools.
+category: Work and knowledge
+include_in_prompt: false

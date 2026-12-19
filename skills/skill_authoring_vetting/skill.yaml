@@ -1,0 +1,5 @@
+name: skill_authoring_vetting
+title: Author, vet, and sweep agent skills
+description: Run multi-round skill sweeps, vet third-party skills and licences before adapting methods in original wording, write trigger-strong descriptions, and verify installed skills are findable. Use when creating, importing, or sharing skills.
+category: Work and knowledge
+include_in_prompt: false

@@ -1,0 +1,5 @@
+name: data_list_state_resilience
+title: Make lists and data surfaces survive empty stale and failed states
+description: Loading empty filtered-empty error stale and offline states, full-set search, visible filters, stable sort, pagination, optimistic rollback, and idempotent retry for lists, store, and usage surfaces. Use when remote-data pages change.
+category: Work and knowledge
+include_in_prompt: false

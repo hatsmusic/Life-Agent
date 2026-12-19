@@ -1,0 +1,5 @@
+name: i18n_multilingual
+title: Ship multilingual features
+description: Add Life-Agent features across all existing languages with switchable UI, multilingual retrieval, and replies in the user language.
+category: Work and knowledge
+include_in_prompt: false

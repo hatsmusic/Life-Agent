@@ -1,0 +1,5 @@
+name: accessibility_audit
+title: Audit accessibility to WCAG 2.2 AA
+description: Keyboard, focus, names, forms, announcements, zoom and contrast audit for Life-Agent web, Life, Life Browser, Cloud Space and game.
+category: Work and knowledge
+include_in_prompt: false

@@ -1,0 +1,5 @@
+name: interaction_motion
+title: Interaction and motion polish
+description: Frequency-based motion decisions, exact duration/easing/press values, reduced-motion and old-WebView fallbacks for Life-Agent and game.
+category: Work and knowledge
+include_in_prompt: false

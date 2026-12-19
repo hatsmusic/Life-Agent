@@ -1,0 +1,5 @@
+name: debugging_root_cause
+title: Debug to root cause from evidence
+description: Reproduce a bug, separate symptom from cause, and prove the fix with positive evidence instead of log guessing.
+category: Work and knowledge
+include_in_prompt: true

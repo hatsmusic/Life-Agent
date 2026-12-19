@@ -1,0 +1,5 @@
+name: entry_discoverability_depth
+title: Entry discoverability and navigation depth audit
+description: Entry discoverability and depth audit for Life-Agent — secondary entries buried in drawer, plus panel, sheets and settings, tap-count to each feature, entry scent wording, dot and badge budget, new-feature surfacing without banners. Use when a feature exists but users do not find it. Skip for full route inventory (app_web_information_architecture) and toggle semantics (feature_optionality_settings).
+category: Work and knowledge
+include_in_prompt: false

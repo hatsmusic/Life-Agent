@@ -1,0 +1,5 @@
+name: visual_regression_viewport
+title: Visual regression and viewport sweep
+description: Deterministic screenshots, breakpoint width sweeps, overflow detection and pixel-diff triage for Life-Agent and game surfaces.
+category: Work and knowledge
+include_in_prompt: false

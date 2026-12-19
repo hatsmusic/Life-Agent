@@ -1,0 +1,5 @@
+name: chat_conversation_state_ux
+title: Design chat conversation states streaming tools stop queue branch
+description: Conversation state machine for composer, streaming, tool status, stop and queue, edit retry branch lineage, duplicate and incomplete replies, and context or usage indicators. Use when chat behaviour, not only chat styling, changes.
+category: Work and knowledge
+include_in_prompt: false

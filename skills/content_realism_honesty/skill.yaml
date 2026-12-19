@@ -1,0 +1,5 @@
+name: content_realism_honesty
+title: Content realism and data honesty in sketches
+description: Content realism and placeholder-data honesty for Life-Agent sketches and mockups — no invented precise numbers like fake token counts, no generic Provider A or model-x placeholders, real names lengths and edge cases, labelled sample data, numbers traced to their source constant. Use when making or reviewing sketches, demos, or usage and quota surfaces. Skip for live data-state logic (data_list_state_resilience).
+category: Work and knowledge
+include_in_prompt: false

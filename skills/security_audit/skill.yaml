@@ -1,0 +1,5 @@
+name: security_audit
+title: Audit security and vet skills
+description: Audit code, accounts, and third party skills for secrets, permissions, injection, and unsafe installs before trusting them.
+category: Work and knowledge
+include_in_prompt: true

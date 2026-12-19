@@ -1,0 +1,5 @@
+name: frontend_performance_old_webview
+title: Keep the frontend fast and unfrozen on old WebViews
+description: Old Android WebView feature floors and CSS fallbacks, bundle and list budgets, virtualisation, unified asset and service-worker versions, and no-flash first paint. Use when pages freeze, drift, flash, or load slowly on phones.
+category: Work and knowledge
+include_in_prompt: false

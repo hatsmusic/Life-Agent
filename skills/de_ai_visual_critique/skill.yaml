@@ -1,0 +1,5 @@
+name: de_ai_visual_critique
+title: De-AI visual critique for human-feeling sketches
+description: De-AI design critique and 不要AI感 sketch review for Life-Agent — hunt uniform card grids, toggle-everything, chevron-every-row, identical icon tiles, gradient heroes, chip walls and template sameness, then subtract until it feels human-made. Use when reviewing sketches or screenshots for AI feel. Skip for building to tokens (modern_ui_design) or pixel-diff regression (visual_regression_viewport).
+category: Work and knowledge
+include_in_prompt: false

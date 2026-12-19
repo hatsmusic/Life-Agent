@@ -1,0 +1,5 @@
+name: status_vocabulary_consistency
+title: Status vocabulary and badge consistency
+description: Status vocabulary consistency for Life-Agent — pill, badge, dot and state words like 当前 置顶 待确认 未配置 已连接, one word per state product-wide, internal roadmap words leaking on screen, colour-plus-text state rules. Use when adding states, badges or status rows. Skip for copy voice generally (product_copy_voice) and provider routing states (byok_provider_routing).
+category: Work and knowledge
+include_in_prompt: false

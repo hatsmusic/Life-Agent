@@ -1,0 +1,5 @@
+name: copy_density_budget
+title: Copy density budget and Chinese UI brevity metrics
+description: Copy density budget for Life-Agent Chinese UI — characters per row and per screen, subtitle length caps, rationale paragraph counting, string-count before and after, first-viewport text share. Use when a screen feels wordy or a batch claims copy slimming. Skip for voice and wording choice (product_copy_voice) and translation coverage (i18n_multilingual).
+category: Work and knowledge
+include_in_prompt: false

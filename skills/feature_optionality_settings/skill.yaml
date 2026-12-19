@@ -1,0 +1,5 @@
+name: feature_optionality_settings
+title: Make features optional without making them undiscoverable
+description: Design Agora-style feature optionality, toggles, defaults, master switches, and per-assistant or per-bot enablement so connected features work by default and settings stay findable. Use when adding optional features or regrouping settings.
+category: Work and knowledge
+include_in_prompt: false

@@ -1,0 +1,5 @@
+name: context_memory_engineering
+title: Engineer context and memory for long-running assistants
+description: Design context budgets, layered compaction, pin and exclude, memory proposals with provenance, per-assistant scoping, and multilingual retrieval for assistants. Use when fixing forgetting, stale facts, or context overflow.
+category: Work and knowledge
+include_in_prompt: false

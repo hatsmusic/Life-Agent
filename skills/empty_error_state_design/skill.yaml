@@ -1,0 +1,5 @@
+name: empty_error_state_design
+title: Empty and error state design without filler
+description: Empty state and error state visual design for Life-Agent — first-use versus cleared versus filtered-empty versus failed, illustration restraint, one action, scale matched to container from full page to inline row, no apology paragraphs or feature tours. Use when designing what a surface looks like with nothing or something broken. Skip for data fetching, retry and pagination logic (data_list_state_resilience).
+category: Work and knowledge
+include_in_prompt: false

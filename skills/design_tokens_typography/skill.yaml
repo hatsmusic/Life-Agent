@@ -1,0 +1,5 @@
+name: design_tokens_typography
+title: Design tokens and typography audit
+description: Token tiers, theming by redefinition, z-index and type-scale audit across Life-Agent themes and 15 languages.
+category: Work and knowledge
+include_in_prompt: false

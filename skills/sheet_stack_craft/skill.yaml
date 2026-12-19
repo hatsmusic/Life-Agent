@@ -1,0 +1,5 @@
+name: sheet_stack_craft
+title: Bottom sheet and modal stack craft
+description: Bottom sheet and modal stack craft for Life-Agent — sheet height and grabber, stacked sheets, dismiss paths, keyboard inside sheets, scrolled-to-bottom clearance, sheet versus page choice, z-order discipline. Use when adding or reviewing drawer, assistant, tool centre, settings or picker sheets. Skip for chat state (chat_conversation_state_ux) and token values (design_tokens_typography).
+category: Work and knowledge
+include_in_prompt: false

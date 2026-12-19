@@ -1,0 +1,5 @@
+name: before_after_screenshot_evidence
+title: Before and after screenshot evidence comparison
+description: Before-after screenshot evidence for Life-Agent UI batches — same-state paired captures, contact sheets, annotation discipline, squint and greyscale checks, honest not-device-tested labelling. Use when presenting UI changes for approval or proving a de-AI sweep. Skip for pixel-diff automation (visual_regression_viewport) and basic-flow QA walks (release_qa_screenshot).
+category: Work and knowledge
+include_in_prompt: false
